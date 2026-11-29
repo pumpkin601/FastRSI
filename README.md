@@ -4,6 +4,8 @@ pretty_name: FastRSI selected experiment archive
 
 # FastRSI 私有成果归档
 
+[FastRSI 项目主页](https://pumpkin601.github.io/FastRSI/) · 方法、实验结果与仿真案例
+
 归档日期：2026-10-26（北京时间）。这是筛选后的源码与成果备份，不是整个工作目录的镜像。
 
 大文件、逐例结果和校验清单保存在私有数据仓库：

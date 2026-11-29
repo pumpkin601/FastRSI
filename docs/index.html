@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f8f5" />
+    <title>FastRSI · Fast Recursive Self-Improvement for Embodied Agents</title>
+    <meta
+      name="description"
+      content="FastRSI uses execution evidence to decide which parts of a robot's plan can be reused. Explore the method, simulated manipulation cases and LIBERO-10 results."
+    />
+    <meta
+      property="og:title"
+      content="FastRSI · Fast Recursive Self-Improvement for Embodied Agents"
+    />
+    <meta
+      property="og:description"
+      content="How can a robot tell when its previous plan still applies? Explore the method and its evaluation across four frozen VLA backends."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://pumpkin601.github.io/FastRSI/assets/preview.jpg"
+    />
+    <meta property="og:url" content="https://pumpkin601.github.io/FastRSI/" />
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="assets/dm-sans-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="page.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#method">Skip to method</a>
+    <header class="mast">
+      <div class="wrap mast-inner">
+        <a class="brand" translate="no" href="#top" aria-label="FastRSI home"
+          ><img src="assets/mark.svg" width="34" height="34" alt="" />FastRSI</a
+        >
+        <nav aria-label="On this page">
+          <a href="#method">Method</a><a href="#results">Results</a
+          ><a href="#cases">Cases</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-copy">
+          <p class="kicker"><i></i>Embodied AI <span>/</span> Robot learning</p>
+          <h1 id="title" translate="no">Fast<span>RSI</span></h1>
+          <p class="subtitle">
+            Fast Recursive Self-Improvement<br class="wide-only" />
+            for Embodied Agents
+          </p>
+          <p class="lead">
+            A robot can reuse a plan until the world changes. FastRSI checks
+            which steps still apply and directs reasoning to the ones that need
+            revision.
+          </p>
+          <div class="actions">
+            <a class="btn dark" href="#method"
+              ><span class="layers" aria-hidden="true"><i></i><i></i></span
+              >Explore the method</a
+            ><a class="btn plain" href="#results"
+              ><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span
+              >View results</a
+            >
+          </div>
+        </div>
+        <figure class="hero-figure" id="contact">
+          <div class="fig-meta">
+            <span>Decision validity memory</span><span>Fig. 3b</span>
+          </div>
+          <div class="visual" aria-live="polite">
+            <img
+              id="contact-image"
+              src="assets/supported.webp"
+              width="580"
+              height="680"
+              alt="Schematic of a gripper securely holding a metal bowl."
+              fetchpriority="high"
+            />
+            <span class="reticle" aria-hidden="true"></span>
+            <div class="readout">
+              <i aria-hidden="true"></i><span id="contact-note">Bowl held</span>
+            </div>
+          </div>
+          <figcaption>
+            <span class="fig-label">Schematic contact views</span>
+            <div
+              class="state-controls"
+              role="group"
+              aria-label="Choose a contact state"
+            >
+              <button
+                type="button"
+                data-contact="supported"
+                aria-pressed="true"
+              >
+                Supported
+              </button>
+              <button
+                type="button"
+                data-contact="invalidated"
+                aria-pressed="false"
+              >
+                Invalidated
+              </button>
+              <button
+                type="button"
+                data-contact="rechecked"
+                aria-pressed="false"
+              >
+                Rechecked
+              </button>
+            </div>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="highlights" aria-label="LIBERO-10 headline results">
+        <div class="wrap">
+          <div class="striphead">
+            <p>LIBERO-10</p>
+            <p>4 VLA backends <b>·</b> 4,000 evaluation runs</p>
+          </div>
+          <div class="metrics">
+            <div>
+              <p class="value">37.04–85.09<span>%</span></p>
+              <p>Less online execution time</p>
+            </div>
+            <div>
+              <p class="value">72.41–96.85<span>%</span></p>
+              <p>Fewer online Qwen tokens</p>
+            </div>
+            <div>
+              <p class="value">84.80<span>%</span></p>
+              <p>Mean final task success</p>
+            </div>
+          </div>
+          <p class="stripnote">
+            Reductions are relative to matched local PhyAgentOS runs. Success is
+            averaged across the four FastRSI backends.
+          </p>
+        </div>
+      </section>
+      <section id="method" class="method wrap">
+        <div class="section-intro">
+          <div>
+            <p class="kicker"><i></i>Method</p>
+            <h2>When can a robot<br />reuse a plan?</h2>
+          </div>
+          <p>
+            Consider placing a bowl in a drawer. The robot knows how to grasp
+            and place it, but a closed drawer changes what it can do next.
+            FastRSI keeps the steps supported by current evidence and revises
+            the affected part of the plan.
+          </p>
+        </div>
+        <div class="method-parts">
+          <article>
+            <div class="mechanism">
+              <i class="glyph mem" aria-hidden="true"></i>DVM
+            </div>
+            <h3>Decision Validity Memory</h3>
+            <p>
+              Stores the conditions and dependencies of each plan fragment. If
+              the bowl slips, carry and placement pause until the robot grasps
+              it again and verifies the relevant conditions.
+            </p>
+          </article>
+          <article>
+            <div class="mechanism">
+              <i class="glyph route" aria-hidden="true"></i>MSD
+            </div>
+            <h3>Memory-Guided Sparse Deliberation</h3>
+            <p>
+              Estimates whether a supported fragment will finish within budget.
+              The agent can reuse it, request more evidence or invoke high-level
+              reasoning for a local revision.
+            </p>
+          </article>
+          <article>
+            <div class="mechanism">
+              <i class="glyph loop" aria-hidden="true"></i>CED
+            </div>
+            <h3>Closed-Loop Experience Distillation</h3>
+            <p>
+              Uses verified development episodes to refine memory and train the
+              reliability predictor. The underlying vision-language-action
+              policy stays frozen.
+            </p>
+          </article>
+        </div>
+        <figure class="framework">
+          <a
+            class="figure-link"
+            href="assets/framework.webp"
+            aria-label="View the full-resolution FastRSI framework figure"
+            ><img
+              src="assets/framework.webp"
+              alt="FastRSI framework showing observations, memory checks, sparse routing, experience distillation and execution outcomes."
+              width="2560"
+              height="778"
+              loading="lazy"
+          /></a>
+          <figcaption>
+            <span><strong>Figure 2</strong> &nbsp; The FastRSI framework</span
+            ><a class="text-link" href="assets/framework.webp"
+              >Full-size figure</a
+            >
+          </figcaption>
+        </figure>
+      </section>
+      <section
+        class="fastrsi-results"
+        id="results"
+        aria-labelledby="frs-heading"
+      >
+        <div class="wrap">
+          <p class="frs-eyebrow">LIBERO-10 · Table 2</p>
+          <h2 id="frs-heading">Results across four VLA backends</h2>
+          <p class="frs-intro">
+            The cost evaluation spans 4,000 runs across two systems, with 500
+            matched episodes per system and backend.
+          </p>
+          <fieldset class="frs-explorer">
+            <legend class="frs-sr">Choose a comparison metric</legend>
+            <input
+              class="frs-choice"
+              type="radio"
+              name="frs-metric"
+              id="frs-select-time"
+              aria-controls="frs-panel-time"
+              checked
+            />
+            <label class="frs-option" for="frs-select-time"
+              >Execution time</label
+            >
+            <input
+              class="frs-choice"
+              type="radio"
+              name="frs-metric"
+              id="frs-select-tokens"
+              aria-controls="frs-panel-tokens"
+            />
+            <label class="frs-option" for="frs-select-tokens"
+              >Qwen tokens</label
+            >
+            <input
+              class="frs-choice"
+              type="radio"
+              name="frs-metric"
+              id="frs-select-success"
+              aria-controls="frs-panel-success"
+            />
+            <label class="frs-option" for="frs-select-success"
+              >Final success</label
+            >
+            <figure
+              class="frs-chart"
+              id="frs-panel-time"
+              aria-labelledby="frs-time-caption"
+            >
+              <figcaption class="frs-chart-head" id="frs-time-caption">
+                <span
+                  ><strong>Mean online execution time</strong
+                  ><small>Seconds per episode</small></span
+                >
+                <span class="frs-key"
+                  ><span><i aria-hidden="true"></i>PhyAgentOS</span
+                  ><span><i aria-hidden="true"></i>FastRSI</span></span
+                >
+              </figcaption>
+              <div class="frs-axis" aria-hidden="true">
+                <span>VLA backend</span>
+                <div>
+                  <span>0</span><span>125</span><span>250</span><span>375</span
+                  ><span>500</span>
+                </div>
+                <span>Value</span>
+              </div>
+              <ul class="frs-rows">
+                <li class="frs-row">
+                  <span class="frs-backend">OpenVLA</span>
+                  <div class="frs-bars" aria-hidden="true">
+                    <i
+                      class="frs-bar frs-bar-ref"
+                      style="--frs-pct: 88.768%"
+                    ></i>
+                    <i
+                      class="frs-bar frs-bar-ours"
+                      style="--frs-pct: 55.884%"
+                    ></i>
+                  </div>
+                  <span class="frs-values"
+                    ><span><span class="frs-sr">PhyAgentOS </span>443.84 s</span
+                    ><strong
+                      ><span class="frs-sr">FastRSI </span>279.42 s</strong
+                    ></span
+                  >
+                </li>
+                <li class="frs-row">
+                  <span class="frs-backend">π₀</span>
+                  <div class="frs-bars" aria-hidden="true">
+                    <i
+                      class="frs-bar frs-bar-ref"
+                      style="--frs-pct: 52.706%"
+                    ></i>
+                    <i
+                      class="frs-bar frs-bar-ours"
+                      style="--frs-pct: 10.436%"
+                    ></i>
+                  </div>
+                  <span class="frs-values"
+                    ><span><span class="frs-sr">PhyAgentOS </span>263.53 s</span
+                    ><strong
+                      ><span class="frs-sr">FastRSI </span>52.18 s</strong
+                    ></span
+                  >
+                </li>
+                <li class="frs-row">
+                  <span class="frs-backend">π₀.₅</span>
+                  <div class="frs-bars" aria-hidden="true">
+                    <i
+                      class="frs-bar frs-bar-ref"
+                      style="--frs-pct: 50.148%"
+                    ></i>
+                    <i
+                      class="frs-bar frs-bar-ours"
+                      style="--frs-pct: 11.492%"
+                    ></i>
+                  </div>
+                  <span class="frs-values"
+                    ><span><span class="frs-sr">PhyAgentOS </span>250.74 s</span
+                    ><strong
+                      ><span class="frs-sr">FastRSI </span>57.46 s</strong
+                    ></span
+                  >
+                </li>
+                <li class="frs-row">
+                  <span class="frs-backend">X-VLA</span>
+                  <div class="frs-bars" aria-hidden="true">
+                    <i
+                      class="frs-bar frs-bar-ref"
+                      style="--frs-pct: 53.574%"
+                    ></i>
+                    <i
+                      class="frs-bar frs-bar-ours"
+                      style="--frs-pct: 7.99%"
+                    ></i>
+                  </div>
+                  <span class="frs-values"
+                    ><span><span class="frs-sr">PhyAgentOS </span>267.87 s</span
+                    ><strong
+                      ><span class="frs-sr">FastRSI </span>39.95 s</strong
+                    ></span
+                  >
+                </li>
+              </ul>
+              <p class="frs-note">
+                Execution times come from matched local PhyAgentOS and FastRSI
+                runs. Lower values indicate shorter execution.
+              </p>
+            </figure>
+            <figure
+              class="frs-chart"
+              id="frs-panel-tokens"
+              aria-labelledby="frs-tokens-caption"
+            >
+              <figcaption class="frs-chart-head" id="frs-tokens-caption">
+                <span
+                  ><strong>Online Qwen token consumption</strong
+                  ><small>Million tokens across 500 episodes</small></span
+                >
+                <span class="frs-key"
+                  ><span><i aria-hidden="true"></i>PhyAgentOS</span
+                  ><span><i aria-hidden="true"></i>FastRSI</span></span
+                >
+              </figcaption>
+              <div class="frs-axis" aria-hidden="true">
+                <span>VLA backend</span>
+                <div>
+                  <span>0</span><span>20</span><span>40</span><span>60</span
+                  ><span>80</span>
+                </div>
+                <span>Value</span>
+              </div>
+              <ul class="frs-rows">
+                <li class="frs-row">
+                  <span class="frs-backend">OpenVLA</span>
+                  <div class="frs-bars" aria-hidden="true">
+                    <i
+                      class="frs-bar frs-bar-ref"
+                      style="--frs-pct: 75.8225%"
+                    ></i>
+                    <i
+                      class="frs-bar frs-bar-ours"
+                      style="--frs-pct: 20.9225%"
+                    ></i>
+                  </div>
+                  <span class="frs-values"
+                    ><span><span class="frs-sr">PhyAgentOS </span>60.658 M</span
+                    ><strong
+                      ><span class="frs-sr">FastRSI </span>16.738 M</strong
+                    ></span
+                  >
+                </li>
+                <li class="frs-row">
+                  <span class="frs-backend">π₀</span>
+                  <div class="frs-bars" aria-hidden="true">
+                    <i
+                      class="frs-bar frs-bar-ref"
+                      style="--frs-pct: 54.31625%"
+                    ></i>
+                    <i
+                      class="frs-bar frs-bar-ours"
+                      style="--frs-pct: 3.09375%"
+                    ></i>
+                  </div>
+                  <span class="frs-values"
+                    ><span><span class="frs-sr">PhyAgentOS </span>43.453 M</span
+                    ><strong
+                      ><span class="frs-sr">FastRSI </span>2.475 M</strong
+                    ></span
+                  >
+                </li>
+                <li class="frs-row">
+                  <span class="frs-backend">π₀.₅</span>
+                  <div class="frs-bars" aria-hidden="true">
+                    <i
+                      class="frs-bar frs-bar-ref"
+                      style="--frs-pct: 55.1075%"
+                    ></i>
+                    <i
+                      class="frs-bar frs-bar-ours"
+                      style="--frs-pct: 3.2175%"
+                    ></i>
+                  </div>
+                  <span class="frs-values"
+                    ><span><span class="frs-sr">PhyAgentOS </span>44.086 M</span
+                    ><strong
+                      ><span class="frs-sr">FastRSI </span>2.574 M</strong
+                    ></span
+                  >
+                </li>
+                <li class="frs-row">
+                  <span class="frs-backend">X-VLA</span>
+                  <div class="frs-bars" aria-hidden="true">
+                    <i
+                      class="frs-bar frs-bar-ref"
+                      style="--frs-pct: 69.6475%"
+                    ></i>
+                    <i
+                      class="frs-bar frs-bar-ours"
+                      style="--frs-pct: 2.195%"
+                    ></i>
+                  </div>
+                  <span class="frs-values"
+                    ><span><span class="frs-sr">PhyAgentOS </span>55.718 M</span
+                    ><strong
+                      ><span class="frs-sr">FastRSI </span>1.756 M</strong
+                    ></span
+                  >
+                </li>
+              </ul>
+              <p class="frs-note">
+                Token counts come from matched local PhyAgentOS and FastRSI
+                runs. Each bar totals online Qwen tokens across 500 episodes.
+              </p>
+            </figure>
+            <figure
+              class="frs-chart"
+              id="frs-panel-success"
+              aria-labelledby="frs-success-caption"
+            >
+              <figcaption class="frs-chart-head" id="frs-success-caption">
+                <span
+                  ><strong>Final task success</strong
+                  ><small
+                    >Success rate including permitted recovery</small
+                  ></span
+                >
+                <span class="frs-key"
+                  ><span><i aria-hidden="true"></i>PhyAgentOS</span
+                  ><span><i aria-hidden="true"></i>FastRSI</span></span
+                >
+              </figcaption>
+              <div class="frs-axis" aria-hidden="true">
+                <span>VLA backend</span>
+                <div>
+                  <span>0%</span><span>25%</span><span>50%</span><span>75%</span
+                  ><span>100%</span>
+                </div>
+                <span>Value</span>
+              </div>
+              <ul class="frs-rows">
+                <li class="frs-row">
+                  <span class="frs-backend">OpenVLA</span>
+                  <div class="frs-bars" aria-hidden="true">
+                    <i class="frs-bar frs-bar-ref" style="--frs-pct: 53.4%"></i>
+                    <i
+                      class="frs-bar frs-bar-ours"
+                      style="--frs-pct: 55.6%"
+                    ></i>
+                  </div>
+                  <span class="frs-values"
+                    ><span><span class="frs-sr">PhyAgentOS </span>53.4%</span
+                    ><strong
+                      ><span class="frs-sr">FastRSI </span>55.6%</strong
+                    ></span
+                  >
+                </li>
+                <li class="frs-row">
+                  <span class="frs-backend">π₀</span>
+                  <div class="frs-bars" aria-hidden="true">
+                    <i class="frs-bar frs-bar-ref" style="--frs-pct: 82.6%"></i>
+                    <i
+                      class="frs-bar frs-bar-ours"
+                      style="--frs-pct: 85.6%"
+                    ></i>
+                  </div>
+                  <span class="frs-values"
+                    ><span><span class="frs-sr">PhyAgentOS </span>82.6%</span
+                    ><strong
+                      ><span class="frs-sr">FastRSI </span>85.6%</strong
+                    ></span
+                  >
+                </li>
+                <li class="frs-row">
+                  <span class="frs-backend">π₀.₅</span>
+                  <div class="frs-bars" aria-hidden="true">
+                    <i class="frs-bar frs-bar-ref" style="--frs-pct: 94.6%"></i>
+                    <i
+                      class="frs-bar frs-bar-ours"
+                      style="--frs-pct: 99.4%"
+                    ></i>
+                  </div>
+                  <span class="frs-values"
+                    ><span><span class="frs-sr">PhyAgentOS </span>94.6%</span
+                    ><strong
+                      ><span class="frs-sr">FastRSI </span>99.4%</strong
+                    ></span
+                  >
+                </li>
+                <li class="frs-row">
+                  <span class="frs-backend">X-VLA</span>
+                  <div class="frs-bars" aria-hidden="true">
+                    <i class="frs-bar frs-bar-ref" style="--frs-pct: 98.6%"></i>
+                    <i
+                      class="frs-bar frs-bar-ours"
+                      style="--frs-pct: 98.6%"
+                    ></i>
+                  </div>
+                  <span class="frs-values"
+                    ><span><span class="frs-sr">PhyAgentOS </span>98.6%</span
+                    ><strong
+                      ><span class="frs-sr">FastRSI </span>98.6%</strong
+                    ></span
+                  >
+                </li>
+              </ul>
+              <p class="frs-note">
+                PhyAgentOS success rates come from its published evaluation.
+                FastRSI rates come from the paper’s own 500 episodes per
+                backend. Final success includes permitted recovery.
+              </p>
+            </figure>
+          </fieldset>
+          <aside class="shift">
+            <div>
+              <p class="kicker"><i></i>LIBERO-Pro</p>
+              <h3>When the instruction or scene changes</h3>
+              <p>
+                FastRSI with π<sub>0.5</sub> on the two separate 500-episode
+                evaluations reported in Table 3.
+              </p>
+            </div>
+            <div>
+              <strong>75.0%</strong><span>Instruction redirection</span>
+            </div>
+            <div><strong>85.0%</strong><span>Position swaps</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="rounds">
+        <div class="wrap rounds-grid">
+          <div>
+            <p class="kicker"><i></i>Learning from experience</p>
+            <h2>More of the plan<br />can be reused.</h2>
+            <p class="rounds-desc">
+              Each checkpoint was tested on the same 500 held-out LIBERO-10
+              episodes with π<sub>0.5</sub>. By joint refinement, 92.6% of
+              routing decisions led to reuse and final task success reached
+              99.4%.
+            </p>
+          </div>
+          <div class="round-chart">
+            <h3>How decisions were routed</h3>
+            <p class="route-key">
+              <span>Reuse</span><span>Query evidence</span
+              ><span>Deliberate</span>
+            </p>
+            <div class="round-row">
+              <div><span>Initial</span><span>78.3 / 14.1 / 7.6%</span></div>
+              <div class="run" aria-hidden="true">
+                <i style="--share: 78.3%"></i><i style="--share: 14.1%"></i
+                ><i style="--share: 7.6%"></i>
+              </div>
+            </div>
+            <div class="round-row">
+              <div>
+                <span>Memory warm-up</span><span>86.9 / 10.2 / 2.9%</span>
+              </div>
+              <div class="run" aria-hidden="true">
+                <i style="--share: 86.9%"></i><i style="--share: 10.2%"></i
+                ><i style="--share: 2.9%"></i>
+              </div>
+            </div>
+            <div class="round-row">
+              <div>
+                <span>Predictor warm-up</span><span>90.4 / 8.9 / 0.7%</span>
+              </div>
+              <div class="run" aria-hidden="true">
+                <i style="--share: 90.4%"></i><i style="--share: 8.9%"></i
+                ><i style="--share: 0.7%"></i>
+              </div>
+            </div>
+            <div class="round-row">
+              <div>
+                <span>Joint refinement</span><span>92.6 / 7.4 / 0.0%</span>
+              </div>
+              <div class="run" aria-hidden="true">
+                <i style="--share: 92.6%"></i><i style="--share: 7.4%"></i
+                ><i style="--share: 0%"></i>
+              </div>
+            </div>
+            <p class="smallnote">
+              Table 7 · Shares of decisions at the MSD routing gate. Planning
+              and reporting calls are counted separately.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="cases" aria-labelledby="cases-heading">
+        <div class="wrap">
+          <header class="cases-header">
+            <div>
+              <p class="cases-kicker">Qualitative results</p>
+              <h2 id="cases-heading">Inside the simulator<span>.</span></h2>
+            </div>
+            <p>
+              Compare the initial and terminal observations from three selected
+              LIBERO-10 tasks with the same frozen π<sub>0.5</sub> policy.
+            </p>
+          </header>
+          <div class="cases-taskbar" role="group" aria-label="Simulation task">
+            <button
+              type="button"
+              data-case-task="mug-microwave"
+              aria-pressed="true"
+            >
+              Mug to microwave
+            </button>
+            <button
+              type="button"
+              data-case-task="book-caddy"
+              aria-pressed="false"
+            >
+              Book to caddy
+            </button>
+            <button
+              type="button"
+              data-case-task="pots-stove"
+              aria-pressed="false"
+            >
+              Two pots to stove
+            </button>
+          </div>
+          <div class="cases-board">
+            <div class="cases-toolbar">
+              <span class="cases-source" data-case-source
+                >Figure 4c · LIBERO-10</span
+              >
+              <div
+                class="cases-switch"
+                role="group"
+                aria-label="Observation time"
+              >
+                <button
+                  type="button"
+                  data-case-phase="initial"
+                  aria-pressed="false"
+                >
+                  Initial
+                </button>
+                <button
+                  type="button"
+                  data-case-phase="terminal"
+                  aria-pressed="true"
+                >
+                  Terminal
+                </button>
+              </div>
+            </div>
+            <div class="cases-pair">
+              <figure class="cases-card" data-case-method="phyagentos">
+                <div class="cases-view">
+                  <img
+                    src="assets/cases/mug-microwave-phyagentos-terminal.webp"
+                    alt="PhyAgentOS terminal observation. A red box marks the mug outside the microwave."
+                    width="256"
+                    height="224"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <strong>PhyAgentOS</strong
+                  ><span class="cases-outcome" data-case-state="failure"
+                    >Failure</span
+                  >
+                </figcaption>
+              </figure>
+              <figure class="cases-card" data-case-method="fastrsi">
+                <div class="cases-view">
+                  <img
+                    src="assets/cases/mug-microwave-fastrsi-terminal.webp"
+                    alt="FastRSI terminal observation. A cyan box outlines the microwave goal."
+                    width="256"
+                    height="224"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <strong>FastRSI</strong
+                  ><span class="cases-outcome" data-case-state="success"
+                    >Success</span
+                  >
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+          <p class="cases-caption" data-case-caption aria-live="polite">
+            In this example, FastRSI completes the mug placement and PhyAgentOS
+            misses the goal. Cyan outlines the goal and red marks the failed
+            placement.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <a class="brand" translate="no" href="#top"
+          ><img src="assets/mark.svg" width="28" height="28" alt="" />FastRSI</a
+        ><span>Fast Recursive Self-Improvement for Embodied Agents</span
+        ><a href="#top">Back to top</a>
+      </div>
+    </footer>
+  </body>
+</html>

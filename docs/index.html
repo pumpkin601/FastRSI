@@ -21,7 +21,7 @@
     <meta property="og:url" content="https://pumpkin601.github.io/FastRSI/" />
     <meta
       property="og:image"
-      content="https://pumpkin601.github.io/FastRSI/assets/preview.jpg"
+      content="https://pumpkin601.github.io/FastRSI/assets/preview.jpg?v=modules1"
     />
     <link rel="icon" href="assets/mark.svg?v=film2" type="image/svg+xml" />
     <link
@@ -38,8 +38,8 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=paper3" />
-    <script src="page.js?v=paper3" defer></script>
+    <link rel="stylesheet" href="styles.css?v=modules1" />
+    <script src="page.js?v=modules1" defer></script>
   </head>
   <body id="top">
     <a class="skip" href="#recordings">Skip to recordings</a>
@@ -101,24 +101,24 @@
                 muted
                 loop
                 preload="metadata"
-                poster="assets/media/basket-repair.webp"
-                aria-label="Two groceries into a basket, front and wrist views"
+                poster="assets/media/shifted-basket.webp"
+                aria-label="A shifted basket, front and wrist views"
               >
-                <source src="assets/media/basket-repair.mp4" type="video/mp4" />
+                <source src="assets/media/shifted-basket.mp4" type="video/mp4" />
               </video>
               <figcaption>
                 <div>
-                  <h2 id="recording-title">Two groceries into a basket</h2>
+                  <h2 id="recording-title">A shifted basket</h2>
                   <p id="recording-caption">
-                    Development repair controller with frozen π0.5. The appendix
-                    follows this development repair attempt from two cameras.
-                    The episode ends with the full task still incomplete.
+                    The evaluator moves the basket during a FastRSI run with
+                    frozen π0.5. Sampled front and wrist views show the scene
+                    before and after the shift.
                   </p>
                 </div>
                 <a
                   class="media-download"
                   id="recording-download"
-                  href="assets/media/basket-repair.mp4"
+                  href="assets/media/shifted-basket.mp4"
                   download
                   >Save MP4</a
                 >
@@ -134,10 +134,30 @@
                 <button
                   type="button"
                   class="track"
+                  data-file="assets/media/shifted-basket.mp4"
+                  data-poster="assets/media/shifted-basket.webp"
+                  data-caption="The evaluator moves the basket during a FastRSI run with frozen π0.5. Sampled front and wrist views show the scene before and after the shift."
+                  aria-pressed="true"
+                >
+                  <img
+                    src="assets/media/shifted-basket-thumb.webp"
+                    width="256"
+                    height="256"
+                    alt=""
+                  /><span
+                    ><strong>A shifted basket</strong
+                    ><small class="track-meta"
+                      >FastRSI · Sampled stills</small
+                    ></span
+                  >
+                </button>
+                <button
+                  type="button"
+                  class="track"
                   data-file="assets/media/basket-repair.mp4"
                   data-poster="assets/media/basket-repair.webp"
                   data-caption="Development repair controller with frozen π0.5. The appendix follows this development repair attempt from two cameras. The episode ends with the full task still incomplete."
-                  aria-pressed="true"
+                  aria-pressed="false"
                 >
                   <img
                     src="assets/media/basket-repair-thumb.webp"
@@ -168,26 +188,6 @@
                     ><strong>Book to caddy</strong
                     ><small class="track-meta"
                       >π0.5 · Position variant</small
-                    ></span
-                  >
-                </button>
-                <button
-                  type="button"
-                  class="track"
-                  data-file="assets/media/shifted-basket.mp4"
-                  data-poster="assets/media/shifted-basket.webp"
-                  data-caption="FastRSI with frozen π0.5. The evaluator moves the basket mid-episode. The paired camera snapshots show the frozen FastRSI controller before and after the change."
-                  aria-pressed="false"
-                >
-                  <img
-                    src="assets/media/shifted-basket-thumb.webp"
-                    width="256"
-                    height="256"
-                    alt=""
-                  /><span
-                    ><strong>A shifted basket</strong
-                    ><small class="track-meta"
-                      >FastRSI · Sampled stills</small
                     ></span
                   >
                 </button>
@@ -243,7 +243,7 @@
           <p>When the drawer closes, which parts of the plan still work? Decision Validity Memory checks each fragment. Memory-Guided Sparse Deliberation then decides whether to reuse it, gather evidence, or ask the model to revise the plan.</p>
         </header>
         <figure class="motivation-plate">
-          <a class="paper-original" href="assets/framework.webp" data-plate="Figure 2 · The FastRSI framework" aria-label="Enlarge the complete FastRSI framework">
+          <a class="paper-original" href="assets/framework.webp" data-plate="Figure 2 · The FastRSI framework" data-format="framework" aria-label="Enlarge the complete FastRSI framework">
             <img src="assets/framework.webp" width="2560" height="778" loading="lazy" alt="Figure 2. Observations and task goals feed the validity and routing modules above a frozen policy. Verified execution records feed back into memory and the reliability predictor. Robot scenes illustrate related and new tasks." />
           </a>
           <figcaption>
@@ -251,6 +251,21 @@
             <span><a href="assets/framework.pdf">Original figure (PDF)</a> · <a href="#method">See the bowl-slip example</a></span>
           </figcaption>
         </figure>
+        <div class="module-details" role="group" aria-labelledby="module-details-label">
+          <p id="module-details-label">Explore the modules in Figure 2</p>
+          <div class="module-links">
+            <a href="assets/framework-details/dvm.webp" data-format="dvm" data-plate="DVM · Decision Validity Memory" data-image-alt="Decision Validity Memory. Loss of the grasp pauses transport and placement. A new grasp and a fresh check allow the agent to resume.">
+              <strong>DVM</strong><span>Which steps still apply?</span>
+            </a>
+            <a href="assets/framework-details/msd.webp" data-format="msd" data-plate="MSD · Memory-Guided Sparse Deliberation" data-image-alt="Memory-Guided Sparse Deliberation. The reliability predictor and routing gate select reuse, evidence acquisition, or high-level reasoning.">
+              <strong>MSD</strong><span>When is another check worth it?</span>
+            </a>
+            <a href="assets/framework-details/ced.webp" data-format="ced" data-plate="CED · Closed-Loop Experience Distillation" data-image-alt="Closed-Loop Experience Distillation. Execution records supply memory revisions and predictor supervision. Candidate updates undergo joint validation before release.">
+              <strong>CED</strong><span>What carries over to the next task?</span>
+            </a>
+          </div>
+        </div>
+        <p class="framework-finding">Across four frozen VLA backends on LIBERO-10, FastRSI reduced mean online task execution time by <strong>37.04–85.09%</strong> compared with matched local PhyAgentOS runs. <a href="#results">See Table 2 results</a>.</p>
       </section>
       <section id="cases" aria-labelledby="cases-heading">
         <div class="wrap">
@@ -1159,7 +1174,10 @@
         <h2 id="plate-title">Figure detail</h2>
         <form method="dialog"><button autofocus>Close</button></form>
       </div>
-      <img alt="" />
+      <div class="plate-canvas" role="region" aria-labelledby="plate-title">
+        <img alt="" />
+      </div>
+      <p class="plate-pan-hint" hidden>Scroll sideways to read the full figure.</p>
       <a class="plate-file">Open full-size image</a>
     </dialog>
     <footer>

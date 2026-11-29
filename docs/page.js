@@ -5,6 +5,22 @@
   const image = viewer.querySelector("img");
   const heading = viewer.querySelector("h2");
   const file = viewer.querySelector(".plate-file");
+  const canvas = viewer.querySelector(".plate-canvas");
+  const hint = viewer.querySelector(".plate-pan-hint");
+  function updatePanHint() {
+    const canPan = canvas.scrollWidth > canvas.clientWidth + 1;
+    hint.hidden = !canPan;
+    canvas.tabIndex = canPan ? 0 : -1;
+  }
+  function resetPlateView() {
+    canvas.scrollTop = 0;
+    canvas.scrollLeft = viewer.dataset.format === "ced" ? canvas.scrollWidth : 0;
+    updatePanHint();
+  }
+  image.addEventListener("load", resetPlateView);
+  window.addEventListener("resize", () => {
+    if (viewer.open) updatePanHint();
+  });
   for (const link of document.querySelectorAll("a[data-plate]")) {
     link.setAttribute("aria-haspopup", "dialog");
     link.addEventListener("click", (event) => {
@@ -12,9 +28,13 @@
       event.preventDefault();
       heading.textContent = link.dataset.plate;
       image.src = file.href = link.href;
-      image.alt = link.querySelector("img")?.alt || link.querySelector("small").textContent;
-      viewer.dataset.format = link.closest(".panel-index") ? "portrait" : "landscape";
+      image.alt = link.dataset.imageAlt || link.querySelector("img")?.alt || link.querySelector("small").textContent;
+      viewer.dataset.format = link.dataset.format || (link.closest(".panel-index") ? "portrait" : "landscape");
       viewer.showModal();
+      hint.textContent = viewer.dataset.format === "ced"
+        ? "Start at the execution records on the right. Scroll left to follow the updates."
+        : "Scroll sideways to read the full figure.";
+      resetPlateView();
     });
   }
   viewer.addEventListener("click", (event) => {

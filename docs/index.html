@@ -2,28 +2,35 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f8f8f5" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f9f8f4" />
     <title>FastRSI · Fast Recursive Self-Improvement for Embodied Agents</title>
     <meta
       name="description"
-      content="FastRSI uses execution evidence to decide which parts of a robot's plan can be reused. Explore the method, simulated manipulation cases and LIBERO-10 results."
+      content="Explore FastRSI through robot-camera footage, paired simulation cases, and an animated guide to decision validity."
     />
     <meta
       property="og:title"
-      content="FastRSI · Fast Recursive Self-Improvement for Embodied Agents"
+      content="FastRSI | Fast Recursive Self-Improvement for Embodied Agents"
     />
     <meta
       property="og:description"
-      content="How can a robot tell when its previous plan still applies? Explore the method and its evaluation across four frozen VLA backends."
+      content="Recorded robot views, the method, and results across four frozen vision-language-action backends."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://pumpkin601.github.io/FastRSI/" />
     <meta
       property="og:image"
       content="https://pumpkin601.github.io/FastRSI/assets/preview.jpg"
     />
-    <meta property="og:url" content="https://pumpkin601.github.io/FastRSI/" />
-    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/mark.svg?v=film2" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="assets/stix-two-text-italic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link
       rel="preload"
       href="assets/dm-sans-latin.woff2"
@@ -31,189 +38,570 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css" />
-    <script defer src="page.js"></script>
+    <link rel="stylesheet" href="styles.css?v=film2" />
+    <script src="page.js?v=film2" defer></script>
   </head>
   <body id="top">
-    <a class="skip" href="#method">Skip to method</a>
+    <a class="skip" href="#recordings">Skip to recordings</a>
     <header class="mast">
       <div class="wrap mast-inner">
-        <a class="brand" translate="no" href="#top" aria-label="FastRSI home"
-          ><img src="assets/mark.svg" width="34" height="34" alt="" />FastRSI</a
+        <a href="#top" class="brand" translate="no"
+          ><img
+            src="assets/mark.svg?v=film2"
+            width="26"
+            height="26"
+            alt=""
+          />FastRSI</a
         >
-        <nav aria-label="On this page">
-          <a href="#method">Method</a><a href="#results">Results</a
-          ><a href="#cases">Cases</a>
+        <nav aria-label="Sections">
+          <a href="#recordings">Recordings</a><a href="#cases">Cases</a
+          ><a href="#method">Method</a><a href="#results">Results</a>
         </nav>
       </div>
     </header>
     <main>
-      <section class="hero wrap" aria-labelledby="title">
-        <div class="hero-copy">
-          <p class="kicker"><i></i>Embodied AI <span>/</span> Robot learning</p>
+      <section class="title-block wrap" aria-labelledby="title">
+        <div class="title-side">
+          <p class="label">Embodied AI <span>/</span> Robot learning</p>
           <h1 id="title" translate="no">Fast<span>RSI</span></h1>
-          <p class="subtitle">
-            Fast Recursive Self-Improvement<br class="wide-only" />
-            for Embodied Agents
-          </p>
-          <p class="lead">
-            A robot can reuse a plan until the world changes. FastRSI checks
-            which steps still apply and directs reasoning to the ones that need
-            revision.
-          </p>
-          <div class="actions">
-            <a class="btn dark" href="#method"
-              ><span class="layers" aria-hidden="true"><i></i><i></i></span
-              >Explore the method</a
-            ><a class="btn plain" href="#results"
-              ><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span
-              >View results</a
-            >
-          </div>
         </div>
-        <figure class="hero-figure" id="contact">
-          <div class="fig-meta">
-            <span>Decision validity memory</span><span>Fig. 3b</span>
-          </div>
-          <div class="visual" aria-live="polite">
-            <img
-              id="contact-image"
-              src="assets/supported.webp"
-              width="580"
-              height="680"
-              alt="Schematic of a gripper securely holding a metal bowl."
-              fetchpriority="high"
-            />
-            <span class="reticle" aria-hidden="true"></span>
-            <div class="readout">
-              <i aria-hidden="true"></i><span id="contact-note">Bowl held</span>
-            </div>
-          </div>
-          <figcaption>
-            <span class="fig-label">Schematic contact views</span>
-            <div
-              class="state-controls"
-              role="group"
-              aria-label="Choose a contact state"
-            >
-              <button
-                type="button"
-                data-contact="supported"
-                aria-pressed="true"
-              >
-                Supported
-              </button>
-              <button
-                type="button"
-                data-contact="invalidated"
-                aria-pressed="false"
-              >
-                Invalidated
-              </button>
-              <button
-                type="button"
-                data-contact="rechecked"
-                aria-pressed="false"
-              >
-                Rechecked
-              </button>
-            </div>
-          </figcaption>
-        </figure>
-      </section>
-      <section class="highlights" aria-label="LIBERO-10 headline results">
-        <div class="wrap">
-          <div class="striphead">
-            <p>LIBERO-10</p>
-            <p>4 VLA backends <b>·</b> 4,000 evaluation runs</p>
-          </div>
-          <div class="metrics">
-            <div>
-              <p class="value">37.04–85.09<span>%</span></p>
-              <p>Less online execution time</p>
-            </div>
-            <div>
-              <p class="value">72.41–96.85<span>%</span></p>
-              <p>Fewer online Qwen tokens</p>
-            </div>
-            <div>
-              <p class="value">84.80<span>%</span></p>
-              <p>Mean final task success</p>
-            </div>
-          </div>
-          <p class="stripnote">
-            Reductions are relative to matched local PhyAgentOS runs. Success is
-            averaged across the four FastRSI backends.
+        <div class="dek">
+          <p class="long-title">
+            Fast Recursive Self-Improvement
+            <span class="last-title-line">for Embodied Agents</span>
           </p>
-        </div>
-      </section>
-      <section id="method" class="method wrap">
-        <div class="section-intro">
-          <div>
-            <p class="kicker"><i></i>Method</p>
-            <h2>When can a robot<br />reuse a plan?</h2>
-          </div>
           <p>
-            Consider placing a bowl in a drawer. The robot knows how to grasp
-            and place it, but a closed drawer changes what it can do next.
-            FastRSI keeps the steps supported by current evidence and revises
-            the affected part of the plan.
+            FastRSI uses execution evidence to decide which parts of a robot’s
+            plan to reuse, which conditions to check, and when to reason again.
           </p>
         </div>
-        <div class="method-parts">
-          <article>
-            <div class="mechanism">
-              <i class="glyph mem" aria-hidden="true"></i>DVM
+      </section>
+      <section
+        id="recordings"
+        class="theatre"
+        aria-label="Development recordings"
+      >
+        <div class="wrap">
+          <div class="film-top">
+            <div class="film-topline">
+              <i aria-hidden="true"></i>Simulation recordings
             </div>
-            <h3>Decision Validity Memory</h3>
-            <p>
-              Stores the conditions and dependencies of each plan fragment. If
-              the bowl slips, carry and placement pause until the robot grasps
-              it again and verifies the relevant conditions.
-            </p>
-          </article>
-          <article>
-            <div class="mechanism">
-              <i class="glyph route" aria-hidden="true"></i>MSD
-            </div>
-            <h3>Memory-Guided Sparse Deliberation</h3>
-            <p>
-              Estimates whether a supported fragment will finish within budget.
-              The agent can reuse it, request more evidence or invoke high-level
-              reasoning for a local revision.
-            </p>
-          </article>
-          <article>
-            <div class="mechanism">
-              <i class="glyph loop" aria-hidden="true"></i>CED
-            </div>
-            <h3>Closed-Loop Experience Distillation</h3>
-            <p>
-              Uses verified development episodes to refine memory and train the
-              reliability predictor. The underlying vision-language-action
-              policy stays frozen.
-            </p>
-          </article>
+            <span>Front camera &nbsp;/&nbsp; Wrist camera</span>
+          </div>
+          <div class="screen-layout">
+            <figure class="player">
+              <video
+                id="recording-player"
+                controls
+                playsinline
+                muted
+                loop
+                preload="metadata"
+                poster="assets/media/basket-repair.webp"
+                aria-label="Two groceries into a basket, front and wrist views"
+              >
+                <source src="assets/media/basket-repair.mp4" type="video/mp4" />
+              </video>
+              <figcaption>
+                <div>
+                  <h2 id="recording-title">Two groceries into a basket</h2>
+                  <p id="recording-caption">
+                    Development repair controller with frozen π0.5. The appendix
+                    follows this development repair attempt from two cameras.
+                    The episode ends with the full task still incomplete.
+                  </p>
+                </div>
+                <a
+                  class="media-download"
+                  id="recording-download"
+                  href="assets/media/basket-repair.mp4"
+                  download
+                  >Save MP4</a
+                >
+              </figcaption>
+            </figure>
+            <aside class="playlist">
+              <h3>Development archive</h3>
+              <div
+                class="track-list"
+                role="group"
+                aria-label="Choose a recording"
+              >
+                <button
+                  type="button"
+                  class="track"
+                  data-file="assets/media/basket-repair.mp4"
+                  data-poster="assets/media/basket-repair.webp"
+                  data-caption="Development repair controller with frozen π0.5. The appendix follows this development repair attempt from two cameras. The episode ends with the full task still incomplete."
+                  aria-pressed="true"
+                >
+                  <img
+                    src="assets/media/basket-repair-thumb.webp"
+                    width="256"
+                    height="256"
+                    alt=""
+                  /><span
+                    ><strong>Two groceries into a basket</strong
+                    ><small class="track-meta"
+                      >π0.5 · Repair attempt</small
+                    ></span
+                  >
+                </button>
+                <button
+                  type="button"
+                  class="track"
+                  data-file="assets/media/book-to-caddy.mp4"
+                  data-poster="assets/media/book-to-caddy.webp"
+                  data-caption="Development controller with frozen π0.5. The front camera follows the arm while the wrist camera looks down at the book and the open caddy."
+                  aria-pressed="false"
+                >
+                  <img
+                    src="assets/media/book-to-caddy-thumb.webp"
+                    width="256"
+                    height="256"
+                    alt=""
+                  /><span
+                    ><strong>Book to caddy</strong
+                    ><small class="track-meta"
+                      >π0.5 · Position variant</small
+                    ></span
+                  >
+                </button>
+                <button
+                  type="button"
+                  class="track"
+                  data-file="assets/media/shifted-basket.mp4"
+                  data-poster="assets/media/shifted-basket.webp"
+                  data-caption="FastRSI with frozen π0.5. The evaluator moves the basket mid-episode. The paired camera snapshots show the frozen FastRSI controller before and after the change."
+                  aria-pressed="false"
+                >
+                  <img
+                    src="assets/media/shifted-basket-thumb.webp"
+                    width="256"
+                    height="256"
+                    alt=""
+                  /><span
+                    ><strong>A shifted basket</strong
+                    ><small class="track-meta"
+                      >FastRSI · Sampled stills</small
+                    ></span
+                  >
+                </button>
+              </div>
+              <p class="playlist-foot">
+                Clips replay sampled camera observations from individual
+                development runs. Benchmark comparisons appear in
+                <a href="#results">Results</a>.
+              </p>
+            </aside>
+          </div>
         </div>
-        <figure class="framework">
-          <a
-            class="figure-link"
-            href="assets/framework.webp"
-            aria-label="View the full-resolution FastRSI framework figure"
-            ><img
-              src="assets/framework.webp"
-              alt="FastRSI framework showing observations, memory checks, sparse routing, experience distillation and execution outcomes."
-              width="2560"
-              height="778"
-              loading="lazy"
-          /></a>
-          <figcaption>
-            <span><strong>Figure 2</strong> &nbsp; The FastRSI framework</span
-            ><a class="text-link" href="assets/framework.webp"
-              >Full-size figure</a
+      </section>
+      <div class="study-lead wrap">
+        <p class="label">The question</p>
+        <p>
+          A robot knows how to place a bowl in a drawer. What if the drawer is
+          closed, or the bowl slips from its grasp?
+        </p>
+        <p>
+          FastRSI keeps the decisions that still hold. It checks the conditions
+          for the affected steps before asking a frozen vision-language-action
+          policy to continue.
+        </p>
+      </div>
+      <section id="cases" aria-labelledby="cases-heading">
+        <div class="wrap">
+          <header class="cases-header">
+            <div>
+              <p class="cases-kicker">Figure 4 · LIBERO-10</p>
+              <h2 id="cases-heading">Two systems, one task</h2>
+            </div>
+            <p>
+              Compare the initial and terminal frames of three LIBERO-10 cases.
+              Both systems use the same frozen π<sub>0.5</sub> policy.
+            </p>
+          </header>
+          <div class="cases-taskbar" role="group" aria-label="Simulation task">
+            <button
+              type="button"
+              data-case-task="mug-microwave"
+              aria-pressed="true"
             >
+              Mug to microwave
+            </button>
+            <button
+              type="button"
+              data-case-task="book-caddy"
+              aria-pressed="false"
+            >
+              Book to caddy
+            </button>
+            <button
+              type="button"
+              data-case-task="pots-stove"
+              aria-pressed="false"
+            >
+              Two pots to stove
+            </button>
+          </div>
+          <div class="cases-board">
+            <div class="cases-toolbar">
+              <span class="cases-source" data-case-source
+                >Figure 4c · LIBERO-10</span
+              >
+              <div
+                class="cases-switch"
+                role="group"
+                aria-label="Observation time"
+              >
+                <button
+                  type="button"
+                  data-case-phase="initial"
+                  aria-pressed="false"
+                >
+                  Initial
+                </button>
+                <button
+                  type="button"
+                  data-case-phase="terminal"
+                  aria-pressed="true"
+                >
+                  Terminal
+                </button>
+              </div>
+            </div>
+            <div class="cases-pair">
+              <figure class="cases-card" data-case-method="phyagentos">
+                <div class="cases-view">
+                  <img
+                    src="assets/cases/mug-microwave-phyagentos-terminal.webp"
+                    alt="PhyAgentOS terminal observation. A red box marks the mug outside the microwave."
+                    width="256"
+                    height="224"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <strong>PhyAgentOS</strong
+                  ><span class="cases-outcome" data-case-state="failure"
+                    >Failure</span
+                  >
+                </figcaption>
+              </figure>
+              <figure class="cases-card" data-case-method="fastrsi">
+                <div class="cases-view">
+                  <img
+                    src="assets/cases/mug-microwave-fastrsi-terminal.webp"
+                    alt="FastRSI terminal observation. A cyan box outlines the microwave goal."
+                    width="256"
+                    height="224"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <strong>FastRSI</strong
+                  ><span class="cases-outcome" data-case-state="success"
+                    >Success</span
+                  >
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+          <p class="cases-caption" data-case-caption aria-live="polite">
+            In this example, FastRSI completes the mug placement and PhyAgentOS
+            misses the goal. Cyan outlines the goal and red marks the failed
+            placement.
+          </p>
+        </div>
+      </section>
+
+      <section id="method" class="method wrap" aria-label="FastRSI method">
+        <figure
+          class="dvm-film"
+          data-dvm-film
+          data-state="0"
+          aria-labelledby="dvm-film-heading"
+        >
+          <figcaption class="dvm-film-intro">
+            <p class="dvm-film-kicker">
+              Decision Validity Memory <span aria-hidden="true">/</span> Figure
+              3b
+            </p>
+            <h3 id="dvm-film-heading">What changes when the bowl slips?</h3>
           </figcaption>
+          <div class="dvm-board">
+            <div class="dvm-contact">
+              <div class="dvm-contact-meta">
+                <span>Contact view</span><span data-dvm-counter>01 / 04</span>
+              </div>
+              <div class="dvm-contact-stack" aria-hidden="true">
+                <img
+                  class="dvm-held"
+                  src="assets/dvm-held.webp"
+                  alt=""
+                  width="430"
+                  height="504"
+                  decoding="async"
+                />
+                <img
+                  class="dvm-lost"
+                  src="assets/dvm-lost.webp"
+                  alt=""
+                  width="430"
+                  height="504"
+                  decoding="async"
+                />
+                <img
+                  class="dvm-restored"
+                  src="assets/dvm-restored.webp"
+                  alt=""
+                  width="430"
+                  height="504"
+                  decoding="async"
+                />
+              </div>
+              <span class="dvm-contact-credit"
+                >Figure 3b · Contact schematic</span
+              >
+            </div>
+            <div class="dvm-logic">
+              <div class="dvm-state-heading">
+                <p class="dvm-chapter" data-dvm-chapter>01 / Supported</p>
+                <h4 data-dvm-title>The bowl is held.</h4>
+                <p data-dvm-copy>
+                  Current evidence supports possession and the carry-to-place
+                  boundary. DVM can pass the fragments to MSD for reliability
+                  screening.
+                </p>
+              </div>
+              <div class="dvm-dependencies">
+                <svg
+                  class="dvm-network"
+                  viewBox="0 0 480 86"
+                  role="img"
+                  aria-labelledby="dvm-graph-title dvm-graph-desc"
+                >
+                  <title id="dvm-graph-title">
+                    Grasp, carry and place dependency graph
+                  </title>
+                  <desc id="dvm-graph-desc" data-dvm-graph-desc>
+                    The completed grasp stays recorded. Carry and place are
+                    supported.
+                  </desc>
+                  <g
+                    class="dvm-edges"
+                    fill="none"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M133 43H169m-6-5 6 5-6 5" />
+                    <path d="M309 43H345m-6-5 6 5-6 5" />
+                  </g>
+                  <g class="dvm-history">
+                    <rect x="1" y="12" width="130" height="62" rx="9" />
+                    <text class="dvm-node-title" x="17" y="40">Grasp</text>
+                    <text class="dvm-node-sub" x="17" y="58">Recorded</text>
+                  </g>
+                  <g class="dvm-successor">
+                    <rect x="175" y="12" width="132" height="62" rx="9" />
+                    <text class="dvm-node-title" x="191" y="40">Carry</text>
+                    <text class="dvm-node-sub" x="191" y="58" data-dvm-node>
+                      Supported
+                    </text>
+                  </g>
+                  <g class="dvm-successor">
+                    <rect x="351" y="12" width="128" height="62" rx="9" />
+                    <text class="dvm-node-title" x="367" y="40">Place</text>
+                    <text class="dvm-node-sub" x="367" y="58" data-dvm-node>
+                      Supported
+                    </text>
+                  </g>
+                </svg>
+                <dl class="dvm-checks">
+                  <div>
+                    <dt>Possession</dt>
+                    <dd data-dvm-possession>Supported</dd>
+                  </div>
+                  <div>
+                    <dt>Boundary evidence</dt>
+                    <dd data-dvm-boundary>Supported</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <div class="dvm-controls" data-dvm-controls hidden>
+            <button
+              class="dvm-play"
+              type="button"
+              aria-label="Play the state sequence"
+              data-dvm-play
+            >
+              <svg
+                class="dvm-play-icon"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="m4 2 10 6-10 6z" />
+              </svg>
+              <svg
+                class="dvm-pause-icon"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M3.5 2h3v12h-3zm6 0h3v12h-3z" />
+              </svg>
+            </button>
+            <div class="dvm-steps" role="group" aria-label="Choose a state">
+              <button type="button" data-dvm-step="0" aria-pressed="true">
+                <span>01</span>Supported
+              </button>
+              <button type="button" data-dvm-step="1" aria-pressed="false">
+                <span>02</span>Loss
+              </button>
+              <button type="button" data-dvm-step="2" aria-pressed="false">
+                <span>03</span>New grasp
+              </button>
+              <button type="button" data-dvm-step="3" aria-pressed="false">
+                <span>04</span>Rechecked
+              </button>
+            </div>
+          </div>
+          <p class="dvm-figure-note">
+            Contact illustrations from Figure 3b. The four condition states
+            follow Table 1. The new grasp and recheck share the restored-contact
+            illustration.
+          </p>
+          <noscript
+            ><p class="dvm-fallback">
+              When possession is lost, DVM suspends carry and place while
+              retaining the completed grasp. A new grasp restores possession.
+              Fresh boundary evidence supports the fragments again.
+            </p></noscript
+          >
+          <span class="dvm-reader" role="status" data-dvm-status></span>
+          <a
+            class="gif-link"
+            href="assets/media/dvm-validity-repair.gif"
+            download
+            >Download the four-state GIF</a
+          >
         </figure>
+
+        <div class="scene-section">
+          <div class="small-head">
+            <p class="label">From the supplement</p>
+            <h3>What needs a fresh check?</h3>
+          </div>
+          <div class="contact-sheet">
+            <figure class="sheet-item">
+              <a
+                href="assets/observations/displacement.webp"
+                aria-label="Enlarge the displacement scene"
+                ><img
+                  src="assets/observations/displacement.webp"
+                  alt="A robot gripper beside a green plate and displaced object."
+                  width="640"
+                  height="420"
+                  loading="lazy"
+              /></a>
+              <figcaption>
+                <h4>Displacement</h4>
+                <p>Geometry and object binding</p>
+                <p>SimplerEnv</p>
+              </figcaption>
+            </figure>
+            <figure class="sheet-item">
+              <a
+                href="assets/observations/occlusion.webp"
+                aria-label="Enlarge the occlusion scene"
+                ><img
+                  src="assets/observations/occlusion.webp"
+                  alt="A robot manipulates a towel in the SimplerEnv scene."
+                  width="640"
+                  height="420"
+                  loading="lazy"
+              /></a>
+              <figcaption>
+                <h4>Occlusion</h4>
+                <p>Visibility and object binding</p>
+                <p>SimplerEnv</p>
+              </figcaption>
+            </figure>
+            <figure class="sheet-item">
+              <a
+                href="assets/observations/articulation.webp"
+                aria-label="Enlarge the articulation scene"
+                ><img
+                  src="assets/observations/articulation.webp"
+                  alt="A robot arm and a faucet above a kitchen sink."
+                  width="640"
+                  height="420"
+                  loading="lazy"
+              /></a>
+              <figcaption>
+                <h4>Articulation</h4>
+                <p>Joint state and object binding</p>
+                <p>RoboCasa</p>
+              </figcaption>
+            </figure>
+            <figure class="sheet-item">
+              <a
+                href="assets/observations/distractors.webp"
+                aria-label="Enlarge the distractors scene"
+                ><img
+                  src="assets/observations/distractors.webp"
+                  alt="A robot works among multiple objects in a kitchen scene."
+                  width="640"
+                  height="420"
+                  loading="lazy"
+              /></a>
+              <figcaption>
+                <h4>Distractors</h4>
+                <p>Geometry, visibility and binding</p>
+                <p>RoboCasa</p>
+              </figcaption>
+            </figure>
+          </div>
+          <p class="source-note">
+            Scene images from SimplerEnv and RoboCasa, as shown in the
+            supplement’s figure on condition changes. Each caption lists the
+            checks marked for that scene.
+          </p>
+        </div>
+        <div class="framework-section">
+          <header>
+            <p class="label">Architecture</p>
+            <h2>From observation to action</h2>
+          </header>
+          <p class="architecture-intro">
+            Decision Validity Memory tracks whether a plan fragment applies.
+            Memory-Guided Sparse Deliberation estimates whether it can finish
+            within budget. Closed-Loop Experience Distillation updates memory
+            and the reliability predictor from verified development episodes.
+          </p>
+          <figure class="framework">
+            <a
+              href="assets/framework.webp"
+              aria-label="Open the full FastRSI architecture figure"
+              ><img
+                src="assets/framework.webp"
+                width="2560"
+                height="778"
+                alt="Inputs and context, fragment validity checks, reliability-based routing, and the verified feedback loop."
+                loading="lazy"
+            /></a>
+            <figcaption>
+              <span>Figure 2 &nbsp;·&nbsp; The FastRSI framework</span
+              ><a href="assets/framework.webp">Full-size figure</a>
+            </figcaption>
+          </figure>
+        </div>
       </section>
       <section
         class="fastrsi-results"
@@ -225,8 +613,22 @@
           <h2 id="frs-heading">Results across four VLA backends</h2>
           <p class="frs-intro">
             The cost evaluation spans 4,000 runs across two systems, with 500
-            matched episodes per system and backend.
+            matched episodes per system and backend. Time and token reductions
+            use matched local PhyAgentOS runs as the reference.
           </p>
+          <div class="key-results">
+            <div>
+              <strong>37.04–85.09%</strong
+              ><span>Less mean online execution time</span>
+            </div>
+            <div>
+              <strong>72.41–96.85%</strong><span>Fewer online Qwen tokens</span>
+            </div>
+            <div>
+              <strong>84.80%</strong
+              ><span>Mean final success across FastRSI backends</span>
+            </div>
+          </div>
           <fieldset class="frs-explorer">
             <legend class="frs-sr">Choose a comparison metric</legend>
             <input
@@ -591,7 +993,7 @@
         <div class="wrap rounds-grid">
           <div>
             <p class="kicker"><i></i>Learning from experience</p>
-            <h2>More of the plan<br />can be reused.</h2>
+            <h2>How reuse changes across checkpoints</h2>
             <p class="rounds-desc">
               Each checkpoint was tested on the same 500 held-out LIBERO-10
               episodes with π<sub>0.5</sub>. By joint refinement, 92.6% of
@@ -646,119 +1048,55 @@
           </div>
         </div>
       </section>
-      <section id="cases" aria-labelledby="cases-heading">
-        <div class="wrap">
-          <header class="cases-header">
-            <div>
-              <p class="cases-kicker">Qualitative results</p>
-              <h2 id="cases-heading">Inside the simulator<span>.</span></h2>
-            </div>
-            <p>
-              Compare the initial and terminal observations from three selected
-              LIBERO-10 tasks with the same frozen π<sub>0.5</sub> policy.
-            </p>
-          </header>
-          <div class="cases-taskbar" role="group" aria-label="Simulation task">
-            <button
-              type="button"
-              data-case-task="mug-microwave"
-              aria-pressed="true"
-            >
-              Mug to microwave
-            </button>
-            <button
-              type="button"
-              data-case-task="book-caddy"
-              aria-pressed="false"
-            >
-              Book to caddy
-            </button>
-            <button
-              type="button"
-              data-case-task="pots-stove"
-              aria-pressed="false"
-            >
-              Two pots to stove
-            </button>
-          </div>
-          <div class="cases-board">
-            <div class="cases-toolbar">
-              <span class="cases-source" data-case-source
-                >Figure 4c · LIBERO-10</span
-              >
-              <div
-                class="cases-switch"
-                role="group"
-                aria-label="Observation time"
-              >
-                <button
-                  type="button"
-                  data-case-phase="initial"
-                  aria-pressed="false"
-                >
-                  Initial
-                </button>
-                <button
-                  type="button"
-                  data-case-phase="terminal"
-                  aria-pressed="true"
-                >
-                  Terminal
-                </button>
-              </div>
-            </div>
-            <div class="cases-pair">
-              <figure class="cases-card" data-case-method="phyagentos">
-                <div class="cases-view">
-                  <img
-                    src="assets/cases/mug-microwave-phyagentos-terminal.webp"
-                    alt="PhyAgentOS terminal observation. A red box marks the mug outside the microwave."
-                    width="256"
-                    height="224"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <figcaption>
-                  <strong>PhyAgentOS</strong
-                  ><span class="cases-outcome" data-case-state="failure"
-                    >Failure</span
-                  >
-                </figcaption>
-              </figure>
-              <figure class="cases-card" data-case-method="fastrsi">
-                <div class="cases-view">
-                  <img
-                    src="assets/cases/mug-microwave-fastrsi-terminal.webp"
-                    alt="FastRSI terminal observation. A cyan box outlines the microwave goal."
-                    width="256"
-                    height="224"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <figcaption>
-                  <strong>FastRSI</strong
-                  ><span class="cases-outcome" data-case-state="success"
-                    >Success</span
-                  >
-                </figcaption>
-              </figure>
-            </div>
-          </div>
-          <p class="cases-caption" data-case-caption aria-live="polite">
-            In this example, FastRSI completes the mug placement and PhyAgentOS
-            misses the goal. Cyan outlines the goal and red marks the failed
-            placement.
+
+      <section class="trace-section wrap" id="frame-study">
+        <div class="trace-heading">
+          <p class="label">Supplementary sequence</p>
+          <h2>Two paths to the drawer</h2>
+          <p>
+            The supplement follows a native rollout and a second rollout with a
+            prescribed 120-action prefix. Both place the bowl successfully. The
+            sequence shows three selected action indices from each run.
           </p>
+          <a
+            href="assets/media/bowl-stages.gif"
+            class="inline-download"
+            download
+            >Download the frame sequence as a GIF</a
+          >
         </div>
+        <figure>
+          <video
+            controls
+            playsinline
+            muted
+            loop
+            preload="none"
+            poster="assets/media/bowl-stages.webp"
+            aria-label="Three sampled frames from each bowl-placement trace"
+          >
+            <source src="assets/media/bowl-stages.mp4" type="video/mp4" />
+          </video>
+          <figcaption>
+            Supplement · Bowl-placement execution traces. Frames advance by
+            stage rather than elapsed time.
+          </figcaption>
+        </figure>
       </section>
     </main>
     <footer>
       <div class="wrap foot">
-        <a class="brand" translate="no" href="#top"
-          ><img src="assets/mark.svg" width="28" height="28" alt="" />FastRSI</a
-        ><span>Fast Recursive Self-Improvement for Embodied Agents</span
+        <a class="brand" href="#top" translate="no"
+          ><img
+            src="assets/mark.svg?v=film2"
+            alt=""
+            width="22"
+            height="22"
+          />FastRSI</a
+        >
+        <p>Fast Recursive Self-Improvement for Embodied Agents</p>
+        <a href="https://github.com/pumpkin601/FastRSI/tree/main/docs"
+          >Page source</a
         ><a href="#top">Back to top</a>
       </div>
     </footer>

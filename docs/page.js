@@ -1,49 +1,75 @@
 (() => {
-  const figure = document.querySelector("#contact");
-  const photo = figure.querySelector("#contact-image");
-  const note = figure.querySelector("#contact-note");
-  const states = {
-    supported: [
-      "Bowl held",
-      "Schematic of a gripper securely holding a metal bowl.",
-    ],
-    invalidated: [
-      "Possession lost",
-      "Schematic of a metal bowl slipping from the gripper.",
-    ],
-    rechecked: [
-      "Grasp rechecked",
-      "Schematic of the gripper holding the bowl again after a fresh check.",
-    ],
-  };
-  const buttons = figure.querySelectorAll("[data-contact]");
-  for (const button of buttons) {
-    button.addEventListener("click", () => {
-      const state = button.dataset.contact;
-      photo.alt = states[state][1];
-      photo.src = "assets/" + state + ".webp";
-      note.textContent = states[state][0];
-      figure.dataset.state = state;
-      for (const control of buttons)
-        control.setAttribute("aria-pressed", String(control === button));
+  const player = document.querySelector("#recording-player");
+  const tracks = [...document.querySelectorAll(".track")];
+  const title = document.querySelector("#recording-title");
+  const caption = document.querySelector("#recording-caption");
+  const download = document.querySelector("#recording-download");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let active = tracks[0];
+  let visible = false;
+  let autoStart = !reduceMotion.matches;
+  let version = 0;
+
+  function tryPlay() {
+    if (visible && !document.hidden) player.play().catch(() => {});
+  }
+  function syncVisibility() {
+    if (!visible || document.hidden) {
+      if (!player.paused) {
+        autoStart = !reduceMotion.matches;
+        player.pause();
+      }
+    } else if (autoStart) {
+      autoStart = false;
+      tryPlay();
+    }
+  }
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.intersectionRatio >= 0.25;
+        syncVisibility();
+      },
+      { threshold: [0, 0.25] },
+    );
+    observer.observe(player);
+  } else {
+    visible = true;
+    syncVisibility();
+  }
+  document.addEventListener("visibilitychange", syncVisibility);
+  reduceMotion.addEventListener("change", () => {
+    if (reduceMotion.matches) {
+      autoStart = false;
+      player.pause();
+    }
+  });
+  for (const track of tracks) {
+    track.addEventListener("click", () => {
+      if (active === track) return;
+      const request = ++version;
+      active = track;
+      const label = track.querySelector("strong").textContent;
+      for (const item of tracks)
+        item.setAttribute("aria-pressed", String(item === active));
+      player.pause();
+      player.poster = track.dataset.poster;
+      player.src = track.dataset.file;
+      player.setAttribute("aria-label", label + ", front and wrist views");
+      title.textContent = label;
+      caption.textContent = track.dataset.caption;
+      download.href = track.dataset.file;
+      player.load();
+      player.addEventListener(
+        "loadeddata",
+        () => {
+          if (request === version && !reduceMotion.matches) tryPlay();
+        },
+        { once: true },
+      );
+      if (!reduceMotion.matches) tryPlay();
     });
   }
-})();
-
-// Native radio inputs handle selection and arrow keys even without JavaScript.
-(() => {
-  const explorer = document.querySelector("#results .frs-explorer");
-  if (!explorer) return;
-  const choices = Array.from(explorer.querySelectorAll(".frs-choice"));
-  explorer.addEventListener("keydown", (event) => {
-    if (!choices.includes(event.target)) return;
-    if (event.key !== "Home" && event.key !== "End") return;
-    event.preventDefault();
-    const choice =
-      event.key === "Home" ? choices[0] : choices[choices.length - 1];
-    choice.click();
-    choice.focus();
-  });
 })();
 
 (() => {
@@ -135,5 +161,151 @@
       phase = button.dataset.casePhase;
       render();
     });
+  }
+})();
+
+// Native radio inputs handle selection and arrow keys even without JavaScript.
+(() => {
+  const explorer = document.querySelector("#results .frs-explorer");
+  if (!explorer) return;
+  const choices = Array.from(explorer.querySelectorAll(".frs-choice"));
+  explorer.addEventListener("keydown", (event) => {
+    if (!choices.includes(event.target)) return;
+    if (event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    const choice =
+      event.key === "Home" ? choices[0] : choices[choices.length - 1];
+    choice.click();
+    choice.focus();
+  });
+})();
+
+(() => {
+  const states = [
+    {
+      chapter: "Supported",
+      title: "The bowl is held.",
+      copy: "Current evidence supports possession and the carry-to-place boundary. DVM can pass the fragments to MSD for reliability screening.",
+      node: "Supported",
+      possession: "Supported",
+      boundary: "Supported",
+    },
+    {
+      chapter: "Possession lost",
+      title: "The bowl slips.",
+      copy: "Possession is contradicted. DVM suspends carry and place while it retains the completed grasp and the binding to this bowl.",
+      node: "Suspended",
+      possession: "Contradicted",
+      boundary: "Unknown",
+    },
+    {
+      chapter: "New grasp",
+      title: "The bowl is held again.",
+      copy: "The gripper holds the bowl again. Boundary evidence is still missing, so carry and place wait for a fresh check.",
+      node: "Recheck",
+      possession: "Supported",
+      boundary: "Unknown",
+    },
+    {
+      chapter: "Rechecked",
+      title: "The boundary check passes.",
+      copy: "A fresh boundary check supports the carry-to-place transition. The fragments are eligible for MSD reliability screening again.",
+      node: "Supported",
+      possession: "Supported",
+      boundary: "Supported",
+    },
+  ];
+  for (const film of document.querySelectorAll("[data-dvm-film]")) {
+    const item = (name) => film.querySelector("[data-dvm-" + name + "]");
+    const steps = Array.from(film.querySelectorAll("[data-dvm-step]"));
+    const play = item("play");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let index = 0;
+    let wanted = !reduced.matches;
+    let visible = false;
+    let timer = null;
+
+    function render(announce) {
+      const state = states[index];
+      const number = String(index + 1).padStart(2, "0");
+      film.dataset.state = String(index);
+      item("counter").textContent = number + " / 04";
+      item("chapter").textContent = number + " / " + state.chapter;
+      for (const key of ["title", "copy", "possession", "boundary"])
+        item(key).textContent = state[key];
+      for (const node of film.querySelectorAll("[data-dvm-node]"))
+        node.textContent = state.node;
+      item("graph-desc").textContent =
+        "The completed grasp stays recorded. Carry and place: " +
+        state.node.toLowerCase() +
+        ".";
+      for (const step of steps)
+        step.setAttribute(
+          "aria-pressed",
+          String(Number(step.dataset.dvmStep) === index),
+        );
+      if (announce) item("status").textContent = state.title + " " + state.copy;
+    }
+
+    function syncPlayback() {
+      window.clearTimeout(timer);
+      const running = wanted && visible && !document.hidden;
+      film.dataset.playing = String(running);
+      play.setAttribute(
+        "aria-label",
+        running ? "Pause the state sequence" : "Play the state sequence",
+      );
+      if (running)
+        timer = window.setTimeout(() => {
+          index = (index + 1) % states.length;
+          render(false);
+          syncPlayback();
+        }, 4500);
+    }
+
+    function select(step, focus) {
+      wanted = false;
+      index = Number(step.dataset.dvmStep);
+      if (focus) step.focus();
+      render(true);
+      syncPlayback();
+    }
+    for (const [position, step] of steps.entries()) {
+      step.addEventListener("click", () => select(step, false));
+      step.addEventListener("keydown", (event) => {
+        let next;
+        if (event.key === "ArrowRight") next = (position + 1) % steps.length;
+        if (event.key === "ArrowLeft")
+          next = (position + steps.length - 1) % steps.length;
+        if (event.key === "Home") next = 0;
+        if (event.key === "End") next = steps.length - 1;
+        if (next === undefined) return;
+        event.preventDefault();
+        select(steps[next], true);
+      });
+    }
+    play.addEventListener("click", () => {
+      wanted = film.dataset.playing !== "true";
+      syncPlayback();
+    });
+    reduced.addEventListener("change", () => {
+      if (reduced.matches) wanted = false;
+      syncPlayback();
+    });
+    document.addEventListener("visibilitychange", syncPlayback);
+    item("controls").hidden = false;
+    render(false);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        (entries) => {
+          visible = entries[0].isIntersecting;
+          syncPlayback();
+        },
+        { threshold: 0.25 },
+      ).observe(film);
+    } else {
+      visible = true;
+      syncPlayback();
+    }
   }
 })();

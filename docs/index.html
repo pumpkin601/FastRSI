@@ -56,9 +56,9 @@
         <nav aria-label="Sections">
           <a href="#recordings">Recordings</a>
           <a href="#motivation">Motivation</a>
+          <a href="#framework">Framework</a>
           <a href="#cases">Cases</a>
           <a href="#phyagentos">PhyAgentOS</a>
-          <a href="#method">Method</a>
           <a href="#results">Results</a>
         </nav>
       </div>
@@ -233,6 +233,24 @@
           </a>
         </div>
         <p class="spread-note">Panel D uses published PhyAgentOS final success rates. The cost comparisons use matched local runs with 500 episodes per system and backend. Agent calls are totals. Tokens and time are means per episode. <a href="#results">See Table 2 results</a>.</p>
+      </section>
+      <section id="framework" class="paper-spread wrap" aria-labelledby="framework-title">
+        <header class="spread-intro">
+          <div>
+            <p class="label">Framework · Figure 2</p>
+            <h2 id="framework-title">How FastRSI decides what to reuse</h2>
+          </div>
+          <p>When the drawer closes, which parts of the plan still work? Decision Validity Memory checks each fragment. Memory-Guided Sparse Deliberation then decides whether to reuse it, gather evidence, or ask the model to revise the plan.</p>
+        </header>
+        <figure class="motivation-plate">
+          <a class="paper-original" href="assets/framework.webp" data-plate="Figure 2 · The FastRSI framework" aria-label="Enlarge the complete FastRSI framework">
+            <img src="assets/framework.webp" width="2560" height="778" loading="lazy" alt="Figure 2. Observations and task goals feed the validity and routing modules above a frozen policy. Verified execution records feed back into memory and the reliability predictor. Robot scenes illustrate related and new tasks." />
+          </a>
+          <figcaption>
+            <span>Closed-Loop Experience Distillation uses verified development runs to update memory and train the predictor.</span>
+            <span><a href="assets/framework.pdf">Original figure (PDF)</a> · <a href="#method">See the bowl-slip example</a></span>
+          </figcaption>
+        </figure>
       </section>
       <section id="cases" aria-labelledby="cases-heading">
         <div class="wrap">
@@ -653,34 +671,6 @@
             supplement’s figure on condition changes. Each caption lists the
             checks marked for that scene.
           </p>
-        </div>
-        <div class="framework-section">
-          <header>
-            <p class="label">Architecture</p>
-            <h2>From observation to action</h2>
-          </header>
-          <p class="architecture-intro">
-            Decision Validity Memory tracks whether a plan fragment applies.
-            Memory-Guided Sparse Deliberation estimates whether it can finish
-            within budget. Closed-Loop Experience Distillation updates memory
-            and the reliability predictor from verified development episodes.
-          </p>
-          <figure class="framework">
-            <a
-              href="assets/framework.webp"
-              aria-label="Open the full FastRSI architecture figure"
-              ><img
-                src="assets/framework.webp"
-                width="2560"
-                height="778"
-                alt="Inputs and context, fragment validity checks, reliability-based routing, and the verified feedback loop."
-                loading="lazy"
-            /></a>
-            <figcaption>
-              <span>Figure 2 &nbsp;·&nbsp; The FastRSI framework</span
-              ><a href="assets/framework.webp">Full-size figure</a>
-            </figcaption>
-          </figure>
         </div>
       </section>
       <section

@@ -38,8 +38,8 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=film2" />
-    <script src="page.js?v=film2" defer></script>
+    <link rel="stylesheet" href="styles.css?v=paper3" />
+    <script src="page.js?v=paper3" defer></script>
   </head>
   <body id="top">
     <a class="skip" href="#recordings">Skip to recordings</a>
@@ -54,8 +54,12 @@
           />FastRSI</a
         >
         <nav aria-label="Sections">
-          <a href="#recordings">Recordings</a><a href="#cases">Cases</a
-          ><a href="#method">Method</a><a href="#results">Results</a>
+          <a href="#recordings">Recordings</a>
+          <a href="#motivation">Motivation</a>
+          <a href="#cases">Cases</a>
+          <a href="#phyagentos">PhyAgentOS</a>
+          <a href="#method">Method</a>
+          <a href="#results">Results</a>
         </nav>
       </div>
     </header>
@@ -197,18 +201,39 @@
           </div>
         </div>
       </section>
-      <div class="study-lead wrap">
-        <p class="label">The question</p>
-        <p>
-          A robot knows how to place a bowl in a drawer. What if the drawer is
-          closed, or the bowl slips from its grasp?
-        </p>
-        <p>
-          FastRSI keeps the decisions that still hold. It checks the conditions
-          for the affected steps before asking a frozen vision-language-action
-          policy to continue.
-        </p>
-      </div>
+      <section id="motivation" class="paper-spread wrap" aria-labelledby="motivation-title">
+        <header class="spread-intro">
+          <div>
+            <p class="label">Motivation · Figure 1</p>
+            <h2 id="motivation-title">What if the drawer is closed?</h2>
+          </div>
+          <p>The robot has placed a bowl in this drawer before. It can use the same grasp, but before placing the bowl it needs evidence that the drawer is open and the bowl is still in its gripper.</p>
+        </header>
+        <figure class="motivation-plate">
+          <a class="paper-original" href="assets/motivation/figure-1.pdf" aria-label="Open the original vector PDF of Figure 1">
+            <img src="assets/motivation/full.webp" width="3200" height="1589" loading="lazy" alt="Original Figure 1. An open and a closed drawer, experience from earlier attempts, FastRSI reuse across tasks, and four charts comparing PhyAgentOS and FastRSI." />
+          </a>
+          <figcaption>
+            <span>Figure 1 from the paper. Select a panel below for a closer look.</span>
+            <a href="assets/motivation/figure-1.pdf">Original figure (PDF)</a>
+          </figcaption>
+        </figure>
+        <div class="panel-index" aria-label="Enlarge a panel of Figure 1">
+          <a data-plate="1A · The drawer" href="assets/motivation/a.webp">
+            <span class="panel-letter" aria-hidden="true">A</span><span><strong>The drawer</strong><small>Closing the drawer blocks the placement step.</small></span>
+          </a>
+          <a data-plate="1B · Previous methods" href="assets/motivation/b.webp">
+            <span class="panel-letter" aria-hidden="true">B</span><span><strong>Previous methods</strong><small>A sequence of attempts feeds experience back to the agent.</small></span>
+          </a>
+          <a data-plate="1C · FastRSI" href="assets/motivation/c.webp">
+            <span class="panel-letter" aria-hidden="true">C</span><span><strong>FastRSI</strong><small>Which parts of a procedure still apply on the next task?</small></span>
+          </a>
+          <a data-plate="1D · System comparison" href="assets/motivation/d.webp">
+            <span class="panel-letter" aria-hidden="true">D</span><span><strong>System comparison</strong><small>Final success, agent calls, tokens and execution time.</small></span>
+          </a>
+        </div>
+        <p class="spread-note">Panel D uses published PhyAgentOS final success rates. The cost comparisons use matched local runs with 500 episodes per system and backend. Agent calls are totals. Tokens and time are means per episode. <a href="#results">See Table 2 results</a>.</p>
+      </section>
       <section id="cases" aria-labelledby="cases-heading">
         <div class="wrap">
           <header class="cases-header">
@@ -317,6 +342,61 @@
         </div>
       </section>
 
+      <section id="phyagentos" class="os-spread" aria-labelledby="os-title">
+        <div class="wrap">
+          <header class="spread-intro">
+            <div>
+              <p class="label">Systems · Supplement A.5</p>
+              <h2 id="os-title">From PhyAgentOS to FastRSI</h2>
+            </div>
+            <p>Both systems run on the same frozen vision-language-action policy. The difference is how the agent uses its past decisions during a task.</p>
+          </header>
+          <div class="system-notes">
+            <div>
+              <h3>PhyAgentOS</h3>
+              <p>The agent plans a task, executes it, then checks the outcome against what it observes. If the goal is still unmet, the runtime can replan. It keeps verified skills and lessons for future tasks.</p>
+              <a href="https://github.com/PhyAgentOS/PhyAgentOS-core">PhyAgentOS implementation</a>
+            </div>
+            <div>
+              <h3>FastRSI</h3>
+              <p>Before reusing a step, FastRSI checks its preconditions and estimates whether it can finish within budget. It can reuse the step, ask for more evidence, or revise the affected part of the plan. Verified development runs update its memory and predictor.</p>
+              <a href="#method">Explore the method</a>
+            </div>
+          </div>
+          <figure class="upstream-figure">
+            <a class="paper-original" href="assets/phyagentos/upstream-runtime.svg" data-plate="PhyAgentOS · Session-centered runtime" aria-label="Enlarge the upstream PhyAgentOS runtime architecture">
+              <img src="assets/phyagentos/upstream-runtime.svg" width="960" height="425" loading="lazy" alt="The upstream PhyAgentOS architecture links the planner, session compiler and verifier to the skill runtime through shared session state." />
+            </a>
+            <figcaption>
+              <span>Session-centered runtime, from the PhyAgentOS legacy documentation. The upper layer plans and verifies. The lower layer runs the physical skills.</span>
+              <span><a href="https://github.com/PhyAgentOS/PhyAgentOS-legacy/blob/3e7cf7f774b62c4087d293ccfb34db7a3e87d143/docs/imgs/framework.svg">Original diagram</a> · <a href="assets/phyagentos/LICENSE.txt">MIT license</a></span>
+            </figcaption>
+          </figure>
+          <div class="os-cases-heading">
+            <h3>Two basket tasks, seen by both cameras</h3>
+            <p>Supplementary Figure S18 follows both systems from the same initial state on each task, with the π<sub>0.5</sub> policy. Both systems completed both tasks.</p>
+          </div>
+          <div class="os-cases">
+            <figure>
+              <a href="assets/phyagentos/case-a.webp" data-plate="S18a · Soup and tomato sauce" aria-label="Enlarge the soup and tomato sauce comparison">
+                <img src="assets/phyagentos/case-a.webp" width="1497" height="837" loading="lazy" alt="PhyAgentOS and FastRSI place soup and tomato sauce in a basket. Each row shows initial and terminal agent and wrist views." />
+              </a>
+              <figcaption><span>S18a</span> Soup and tomato sauce
+                <small>247 actions for each system. PhyAgentOS took 239.77 s and FastRSI took 67.74 s.</small>
+              </figcaption>
+            </figure>
+            <figure>
+              <a href="assets/phyagentos/case-b.webp" data-plate="S18b · Cream cheese and butter" aria-label="Enlarge the cream cheese and butter comparison">
+                <img src="assets/phyagentos/case-b.webp" width="1497" height="837" loading="lazy" alt="PhyAgentOS and FastRSI place cream cheese and butter in a basket, with initial and terminal views from both cameras." />
+              </a>
+              <figcaption><span>S18b</span> Cream cheese and butter
+                <small>244 actions for each system. PhyAgentOS took 212.94 s and FastRSI took 44.26 s.</small>
+              </figcaption>
+            </figure>
+          </div>
+          <p class="spread-note">These archived development cases allowed up to 520 actions for PhyAgentOS and 320 for FastRSI. The times printed in the images describe the individual runs. <a href="#results">Matched benchmark results</a>.</p>
+        </div>
+      </section>
       <section id="method" class="method wrap" aria-label="FastRSI method">
         <figure
           class="dvm-film"
@@ -1084,6 +1164,14 @@
         </figure>
       </section>
     </main>
+    <dialog class="plate-viewer" aria-labelledby="plate-title">
+      <div class="plate-bar">
+        <h2 id="plate-title">Figure detail</h2>
+        <form method="dialog"><button autofocus>Close</button></form>
+      </div>
+      <img alt="" />
+      <a class="plate-file">Open full-size image</a>
+    </dialog>
     <footer>
       <div class="wrap foot">
         <a class="brand" href="#top" translate="no"

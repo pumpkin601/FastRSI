@@ -1,3 +1,30 @@
+// Each thumbnail is a direct image link when the native figure viewer is unavailable.
+(() => {
+  const viewer = document.querySelector(".plate-viewer");
+  if (!viewer || typeof viewer.showModal !== "function") return;
+  const image = viewer.querySelector("img");
+  const heading = viewer.querySelector("h2");
+  const file = viewer.querySelector(".plate-file");
+  for (const link of document.querySelectorAll("a[data-plate]")) {
+    link.setAttribute("aria-haspopup", "dialog");
+    link.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      heading.textContent = link.dataset.plate;
+      image.src = file.href = link.href;
+      image.alt = link.querySelector("img")?.alt || link.querySelector("small").textContent;
+      viewer.dataset.format = link.closest(".panel-index") ? "portrait" : "landscape";
+      viewer.showModal();
+    });
+  }
+  viewer.addEventListener("click", (event) => {
+    if (event.target !== viewer) return;
+    const box = viewer.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) viewer.close();
+  });
+})();
+
 (() => {
   const player = document.querySelector("#recording-player");
   const tracks = [...document.querySelectorAll(".track")];

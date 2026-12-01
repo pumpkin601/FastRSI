@@ -38,8 +38,8 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=modules1" />
-    <script src="page.js?v=modules1" defer></script>
+    <link rel="stylesheet" href="styles.css?v=results2" />
+    <script src="page.js?v=results2" defer></script>
   </head>
   <body id="top">
     <a class="skip" href="#recordings">Skip to recordings</a>
@@ -125,7 +125,7 @@
               </figcaption>
             </figure>
             <aside class="playlist">
-              <h3>Development archive</h3>
+              <h3>Development recordings</h3>
               <div
                 class="track-list"
                 role="group"
@@ -156,7 +156,7 @@
                   class="track"
                   data-file="assets/media/basket-repair.mp4"
                   data-poster="assets/media/basket-repair.webp"
-                  data-caption="Development repair controller with frozen π0.5. The appendix follows this development repair attempt from two cameras. The episode ends with the full task still incomplete."
+                  data-caption="The frozen π0.5 repair controller attempts to load both groceries. The episode ends with the task incomplete."
                   aria-pressed="false"
                 >
                   <img
@@ -192,13 +192,16 @@
                   >
                 </button>
               </div>
-              <p class="playlist-foot">
-                Clips replay sampled camera observations from individual
-                development runs. Benchmark comparisons appear in
-                <a href="#results">Results</a>.
-              </p>
             </aside>
           </div>
+        </div>
+      </section>
+      <section id="abstract" class="wrap paper-abstract" aria-labelledby="abstract-heading">
+        <h2 id="abstract-heading">Abstract</h2>
+        <div>
+          <p>Recursive self-improvement (RSI) enables embodied agents to refine their decisions through execution feedback, yet accumulated experience does not necessarily reduce subsequent reasoning costs. Changing execution states can invalidate previously successful plans, while replanning unaffected fragments incurs avoidable overhead. We propose FastRSI, which uses decision validity to guide plan reuse and reasoning allocation above a frozen vision-language-action (VLA) policy.</p>
+          <p>Decision Validity Memory (DVM) represents plan fragments with preconditions, stage dependencies, and invalidation conditions, assessing applicability from execution evidence to preserve supported fragments and localize revision to affected parts of the plan. Memory-Guided Sparse Deliberation (MSD) uses a learned predictor driven by visual observations and execution progress to estimate completion reliability for DVM-supported fragments, selecting reuse, bounded evidence queries for unresolved conditions, or high-level reasoning. Closed-Loop Experience Distillation (CED) uses verified development feedback to refine stored fragments and their applicability conditions and train the reliability predictor for subsequent tasks.</p>
+          <p>Across 4,000 LIBERO-10 evaluation runs spanning four VLA backends and both systems, FastRSI reduces mean online task execution time by 37.04–85.09% and online Qwen token consumption by 72.41–96.85% relative to matched local PhyAgentOS references. Final task success is at or above the published PhyAgentOS success rates for every backend (84.80% on average). On LIBERO-Pro, FastRSI with π<sub>0.5</sub> achieves 75.0% success under instruction redirection and 85.0% under position swaps. Across successive checkpoints evaluated on held-out episodes, plan reuse increases and high-level deliberation decreases while task success remains high.</p>
         </div>
       </section>
       <section id="motivation" class="paper-spread wrap" aria-labelledby="motivation-title">
@@ -214,7 +217,7 @@
             <img src="assets/motivation/full.webp" width="3200" height="1589" loading="lazy" alt="Original Figure 1. An open and a closed drawer, experience from earlier attempts, FastRSI reuse across tasks, and four charts comparing PhyAgentOS and FastRSI." />
           </a>
           <figcaption>
-            <span>Figure 1 from the paper. Select a panel below for a closer look.</span>
+            <span>Select a panel to enlarge it.</span>
             <a href="assets/motivation/figure-1.pdf">Original figure (PDF)</a>
           </figcaption>
         </figure>
@@ -232,7 +235,7 @@
             <span class="panel-letter" aria-hidden="true">D</span><span><strong>System comparison</strong><small>Final success, agent calls, tokens and execution time.</small></span>
           </a>
         </div>
-        <p class="spread-note">Panel D uses published PhyAgentOS final success rates. The cost comparisons use matched local runs with 500 episodes per system and backend. Agent calls are totals. Tokens and time are means per episode. <a href="#results">See Table 2 results</a>.</p>
+        <p class="spread-note">Panel D · Agent calls per 500 episodes, tokens and time per episode. <a href="#results">See Table 2 results</a>.</p>
       </section>
       <section id="framework" class="paper-spread wrap" aria-labelledby="framework-title">
         <header class="spread-intro">
@@ -368,7 +371,7 @@
             </div>
           </div>
           <p class="cases-caption" data-case-caption aria-live="polite">
-            In this example, FastRSI completes the mug placement and PhyAgentOS
+            FastRSI completes the mug placement and PhyAgentOS
             misses the goal. Cyan outlines the goal and red marks the failed
             placement.
           </p>
@@ -401,13 +404,13 @@
               <img src="assets/phyagentos/upstream-runtime.svg" width="960" height="425" loading="lazy" alt="The upstream PhyAgentOS architecture links the planner, session compiler and verifier to the skill runtime through shared session state." />
             </a>
             <figcaption>
-              <span>Session-centered runtime, from the PhyAgentOS legacy documentation. The upper layer plans and verifies. The lower layer runs the physical skills.</span>
+              <span>PhyAgentOS legacy runtime. The upper layer plans and verifies. The lower layer executes skills.</span>
               <span><a href="https://github.com/PhyAgentOS/PhyAgentOS-legacy/blob/3e7cf7f774b62c4087d293ccfb34db7a3e87d143/docs/imgs/framework.svg">Original diagram</a> · <a href="assets/phyagentos/LICENSE.txt">MIT license</a></span>
             </figcaption>
           </figure>
           <div class="os-cases-heading">
             <h3>Two basket tasks, seen by both cameras</h3>
-            <p>Supplementary Figure S18 follows both systems from the same initial state on each task, with the π<sub>0.5</sub> policy. Both systems completed both tasks.</p>
+            <p>Both systems start from the same state with π<sub>0.5</sub> and complete both tasks.</p>
           </div>
           <div class="os-cases">
             <figure>
@@ -427,7 +430,7 @@
               </figcaption>
             </figure>
           </div>
-          <p class="spread-note">These archived development cases allowed up to 520 actions for PhyAgentOS and 320 for FastRSI. The times printed in the images describe the individual runs. <a href="#results">Matched benchmark results</a>.</p>
+          <p class="spread-note">Development action limits · PhyAgentOS 520, FastRSI 320.</p>
         </div>
       </section>
       <section id="method" class="method wrap" aria-label="FastRSI method">
@@ -585,11 +588,7 @@
               </button>
             </div>
           </div>
-          <p class="dvm-figure-note">
-            Contact illustrations from Figure 3b. The four condition states
-            follow Table 1. The new grasp and recheck share the restored-contact
-            illustration.
-          </p>
+          <p class="dvm-figure-note">Figure 3b · Validity states from Table 1</p>
           <noscript
             ><p class="dvm-fallback">
               When possession is lost, DVM suspends carry and place while
@@ -608,7 +607,7 @@
 
         <div class="scene-section">
           <div class="small-head">
-            <p class="label">From the supplement</p>
+            <p class="label">Condition checks · Figure S4</p>
             <h3>What needs a fresh check?</h3>
           </div>
           <div class="contact-sheet">
@@ -681,11 +680,6 @@
               </figcaption>
             </figure>
           </div>
-          <p class="source-note">
-            Scene images from SimplerEnv and RoboCasa, as shown in the
-            supplement’s figure on condition changes. Each caption lists the
-            checks marked for that scene.
-          </p>
         </div>
       </section>
       <section
@@ -696,11 +690,7 @@
         <div class="wrap">
           <p class="frs-eyebrow">LIBERO-10 · Table 2</p>
           <h2 id="frs-heading">Results across four VLA backends</h2>
-          <p class="frs-intro">
-            The cost evaluation spans 4,000 runs across two systems, with 500
-            matched episodes per system and backend. Time and token reductions
-            use matched local PhyAgentOS runs as the reference.
-          </p>
+          <p class="frs-intro">4,000 LIBERO-10 runs across two systems and four frozen backends, with 500 episodes per system and backend.</p>
           <div class="key-results">
             <div>
               <strong>37.04–85.09%</strong
@@ -714,39 +704,11 @@
               ><span>Mean final success across FastRSI backends</span>
             </div>
           </div>
-          <fieldset class="frs-explorer">
-            <legend class="frs-sr">Choose a comparison metric</legend>
-            <input
-              class="frs-choice"
-              type="radio"
-              name="frs-metric"
-              id="frs-select-time"
-              aria-controls="frs-panel-time"
-              checked
-            />
-            <label class="frs-option" for="frs-select-time"
-              >Execution time</label
-            >
-            <input
-              class="frs-choice"
-              type="radio"
-              name="frs-metric"
-              id="frs-select-tokens"
-              aria-controls="frs-panel-tokens"
-            />
-            <label class="frs-option" for="frs-select-tokens"
-              >Qwen tokens</label
-            >
-            <input
-              class="frs-choice"
-              type="radio"
-              name="frs-metric"
-              id="frs-select-success"
-              aria-controls="frs-panel-success"
-            />
-            <label class="frs-option" for="frs-select-success"
-              >Final success</label
-            >
+          <div class="frs-legend">
+            <span class="frs-key"><span><i aria-hidden="true"></i>PhyAgentOS</span><span><i aria-hidden="true"></i>FastRSI</span></span>
+            <span>Matched local runs for time and tokens · Published PhyAgentOS rates for final success</span>
+          </div>
+          <div class="frs-grid">
             <figure
               class="frs-chart"
               id="frs-panel-time"
@@ -754,16 +716,12 @@
             >
               <figcaption class="frs-chart-head" id="frs-time-caption">
                 <span
-                  ><strong>Mean online execution time</strong
-                  ><small>Seconds per episode</small></span
-                >
-                <span class="frs-key"
-                  ><span><i aria-hidden="true"></i>PhyAgentOS</span
-                  ><span><i aria-hidden="true"></i>FastRSI</span></span
+                  ><strong>Execution time</strong
+                  ><small>Mean online seconds per episode</small></span
                 >
               </figcaption>
               <div class="frs-axis" aria-hidden="true">
-                <span>VLA backend</span>
+                <span>Backend</span>
                 <div>
                   <span>0</span><span>125</span><span>250</span><span>375</span
                   ><span>500</span>
@@ -848,10 +806,6 @@
                   >
                 </li>
               </ul>
-              <p class="frs-note">
-                Execution times come from matched local PhyAgentOS and FastRSI
-                runs. Lower values indicate shorter execution.
-              </p>
             </figure>
             <figure
               class="frs-chart"
@@ -860,16 +814,12 @@
             >
               <figcaption class="frs-chart-head" id="frs-tokens-caption">
                 <span
-                  ><strong>Online Qwen token consumption</strong
+                  ><strong>Qwen tokens</strong
                   ><small>Million tokens across 500 episodes</small></span
-                >
-                <span class="frs-key"
-                  ><span><i aria-hidden="true"></i>PhyAgentOS</span
-                  ><span><i aria-hidden="true"></i>FastRSI</span></span
                 >
               </figcaption>
               <div class="frs-axis" aria-hidden="true">
-                <span>VLA backend</span>
+                <span>Backend</span>
                 <div>
                   <span>0</span><span>20</span><span>40</span><span>60</span
                   ><span>80</span>
@@ -954,10 +904,6 @@
                   >
                 </li>
               </ul>
-              <p class="frs-note">
-                Token counts come from matched local PhyAgentOS and FastRSI
-                runs. Each bar totals online Qwen tokens across 500 episodes.
-              </p>
             </figure>
             <figure
               class="frs-chart"
@@ -966,18 +912,14 @@
             >
               <figcaption class="frs-chart-head" id="frs-success-caption">
                 <span
-                  ><strong>Final task success</strong
+                  ><strong>Final success</strong
                   ><small
                     >Success rate including permitted recovery</small
                   ></span
                 >
-                <span class="frs-key"
-                  ><span><i aria-hidden="true"></i>PhyAgentOS</span
-                  ><span><i aria-hidden="true"></i>FastRSI</span></span
-                >
               </figcaption>
               <div class="frs-axis" aria-hidden="true">
-                <span>VLA backend</span>
+                <span>Backend</span>
                 <div>
                   <span>0%</span><span>25%</span><span>50%</span><span>75%</span
                   ><span>100%</span>
@@ -1050,20 +992,14 @@
                   >
                 </li>
               </ul>
-              <p class="frs-note">
-                PhyAgentOS success rates come from its published evaluation.
-                FastRSI rates come from the paper’s own 500 episodes per
-                backend. Final success includes permitted recovery.
-              </p>
             </figure>
-          </fieldset>
+          </div>
           <aside class="shift">
             <div>
               <p class="kicker"><i></i>LIBERO-Pro</p>
               <h3>When the instruction or scene changes</h3>
               <p>
-                FastRSI with π<sub>0.5</sub> on the two separate 500-episode
-                evaluations reported in Table 3.
+                FastRSI with π<sub>0.5</sub> · 500 episodes per condition
               </p>
             </div>
             <div>
@@ -1127,8 +1063,7 @@
               </div>
             </div>
             <p class="smallnote">
-              Table 7 · Shares of decisions at the MSD routing gate. Planning
-              and reporting calls are counted separately.
+              Table 7 · Share of MSD routing decisions
             </p>
           </div>
         </div>
@@ -1136,12 +1071,10 @@
 
       <section class="trace-section wrap" id="frame-study">
         <div class="trace-heading">
-          <p class="label">Supplementary sequence</p>
+          <p class="label">Bowl placement · Figure S17</p>
           <h2>Two paths to the drawer</h2>
           <p>
-            The supplement follows a native rollout and a second rollout with a
-            prescribed 120-action prefix. Both place the bowl successfully. The
-            sequence shows three selected action indices from each run.
+            Both runs place the bowl in the drawer. One uses native control throughout. The other hands control to the policy after 120 prescribed actions.
           </p>
           <a
             href="assets/media/bowl-stages.gif"
@@ -1163,8 +1096,7 @@
             <source src="assets/media/bowl-stages.mp4" type="video/mp4" />
           </video>
           <figcaption>
-            Supplement · Bowl-placement execution traces. Frames advance by
-            stage rather than elapsed time.
+            Three action stages per run.
           </figcaption>
         </figure>
       </section>

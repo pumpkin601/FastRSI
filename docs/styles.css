@@ -266,14 +266,7 @@
   line-height: 1.6;
   color: var(--frs-muted);
 }
-.fastrsi-results .frs-explorer {
-  min-inline-size: 0;
-  padding: 0;
-  margin: 0;
-  border: 0;
-}
-.fastrsi-results .frs-sr,
-.fastrsi-results .frs-choice {
+.fastrsi-results .frs-sr {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -284,51 +277,19 @@
   white-space: nowrap;
   border: 0;
 }
-.fastrsi-results .frs-option {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0.58rem 1rem;
-  margin: 0 0.2rem 0.45rem 0;
-  border: 1px solid var(--frs-line);
-  border-radius: 99px;
-  color: var(--frs-muted);
-  cursor: pointer;
-  font-size: 0.875rem;
-  line-height: 1.2;
-  font-weight: 550;
-  user-select: none;
-}
-.fastrsi-results .frs-option:hover {
-  border-color: #aaa5b5;
-  color: var(--frs-ink);
-}
-.fastrsi-results .frs-choice:checked + .frs-option {
-  background: var(--frs-ink);
-  border-color: var(--frs-ink);
-  color: white;
-}
-.fastrsi-results .frs-choice:focus-visible + .frs-option {
-  outline: 2px solid var(--frs-accent);
-  outline-offset: 3px;
-}
 .fastrsi-results .frs-chart {
   --frs-columns: minmax(74px, 0.65fr) minmax(0, 5fr) minmax(80px, 0.65fr);
   --frs-gap: clamp(0.75rem, 2.2vw, 1.9rem);
-  display: none;
-  margin: 1.55rem 0 0;
+  display: block;
+  min-width: 0;
+  margin: 0;
   padding: clamp(1rem, 2.75vw, 2.5rem);
   background: #fff;
   border: 1px solid var(--frs-line);
   border-radius: 1rem;
   text-align: left;
 }
-.fastrsi-results #frs-select-time:checked ~ #frs-panel-time,
-.fastrsi-results #frs-select-tokens:checked ~ #frs-panel-tokens,
-.fastrsi-results #frs-select-success:checked ~ #frs-panel-success {
-  display: block;
-}
+
 .fastrsi-results .frs-chart-head {
   display: flex;
   flex-wrap: wrap;
@@ -447,23 +408,11 @@
   color: #5238c1;
   font-weight: 650;
 }
-.fastrsi-results .frs-note {
-  margin: 1rem 0 0;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--frs-line);
-  color: var(--frs-muted);
-  font-size: 0.81rem;
-  line-height: 1.55;
-}
+
 @media (max-width: 540px) {
   .fastrsi-results .frs-chart {
     --frs-columns: 55px minmax(0, 1fr) 63px;
     --frs-gap: 0.48rem;
-  }
-  .fastrsi-results .frs-option {
-    font-size: 0.78rem;
-    padding-inline: 0.7rem;
-    margin-inline-end: 0.12rem;
   }
   .fastrsi-results .frs-chart-head {
     display: grid;
@@ -479,9 +428,6 @@
   }
   .fastrsi-results .frs-axis > div > :nth-child(even) {
     visibility: hidden;
-  }
-  .fastrsi-results .frs-chart {
-    margin-top: 1rem;
   }
 }
 
@@ -1400,10 +1346,6 @@ nav a:hover {
   border: 1px solid #c7c8bd;
   background: #fbfaf6;
 }
-#results .frs-option {
-  border-radius: 0;
-  min-height: 38px;
-}
 #results .frs-values strong {
   color: #83442f;
 }
@@ -1944,4 +1886,33 @@ html:has(.plate-viewer[open]) { overflow: hidden; }
   .mast-inner nav a { padding-block: .35rem; }
   .system-notes, .os-cases { grid-template-columns: 1fr; }
   .panel-index { margin-top: 1rem; }
+}
+
+.paper-abstract {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, 72ch);
+  gap: clamp(1rem, 4vw, 4rem);
+  padding-block: clamp(2.8rem, 5vw, 5rem);
+  border-bottom: 1px solid var(--rule);
+}
+.paper-abstract h2 { margin: 0; font: 400 clamp(2.3rem, 4vw, 3.6rem)/1 var(--serif); }
+.paper-abstract p { line-height: 1.65; }
+.paper-abstract p + p { margin-top: .85rem; }
+.frs-grid { display: grid; gap: 1rem; }
+.frs-legend { display: flex; flex-wrap: wrap; gap: .35rem 1.2rem; align-items: center; margin-bottom: .85rem; font-size: .86rem; color: var(--muted); }
+.frs-legend .frs-key { font-size: .9rem; color: var(--ink); }
+@media (min-width: 1120px) {
+  .frs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+  .fastrsi-results .frs-chart {
+    --frs-columns: 72px minmax(0, 1fr) 64px;
+    --frs-gap: .5rem;
+    padding: 1.05rem;
+  }
+  .fastrsi-results .frs-chart-head { min-height: 3.9rem; align-items: start; margin-bottom: .75rem; }
+  .fastrsi-results .frs-chart-head strong { font-size: 1.24rem; }
+  .fastrsi-results .frs-axis > div > :nth-child(even) { visibility: hidden; }
+  .fastrsi-results .frs-values { font-size: .82rem; }
+}
+@media (max-width: 760px) {
+  .paper-abstract { grid-template-columns: minmax(0, 1fr); }
 }

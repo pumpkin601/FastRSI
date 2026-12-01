@@ -131,7 +131,7 @@
       phyagentos: "A red box marks the mug outside the microwave.",
       fastrsi: "A cyan box outlines the microwave goal.",
       caption:
-        "In this example, FastRSI completes the mug placement and PhyAgentOS misses the goal. Cyan outlines the goal and red marks the failed placement.",
+        "FastRSI completes the mug placement and PhyAgentOS misses the goal. Cyan outlines the goal and red marks the failed placement.",
       referenceSuccess: false,
     },
     "book-caddy": {
@@ -141,7 +141,7 @@
       phyagentos: "A cyan box outlines the target compartment of the caddy.",
       fastrsi: "A cyan box outlines the target compartment of the caddy.",
       caption:
-        "Both systems complete the book placement in this example. The cyan outline marks the target compartment.",
+        "Both systems complete the book placement. The cyan outline marks the target compartment.",
       referenceSuccess: true,
     },
     "pots-stove": {
@@ -151,7 +151,7 @@
       phyagentos: "A cyan box outlines the target stove.",
       fastrsi: "A cyan box outlines the target stove.",
       caption:
-        "Both systems complete the two-pot task in this example. The cyan outline marks the stove.",
+        "Both systems complete the two-pot task. The cyan outline marks the stove.",
       referenceSuccess: true,
     },
   };
@@ -209,22 +209,6 @@
       render();
     });
   }
-})();
-
-// Native radio inputs handle selection and arrow keys even without JavaScript.
-(() => {
-  const explorer = document.querySelector("#results .frs-explorer");
-  if (!explorer) return;
-  const choices = Array.from(explorer.querySelectorAll(".frs-choice"));
-  explorer.addEventListener("keydown", (event) => {
-    if (!choices.includes(event.target)) return;
-    if (event.key !== "Home" && event.key !== "End") return;
-    event.preventDefault();
-    const choice =
-      event.key === "Home" ? choices[0] : choices[choices.length - 1];
-    choice.click();
-    choice.focus();
-  });
 })();
 
 (() => {
